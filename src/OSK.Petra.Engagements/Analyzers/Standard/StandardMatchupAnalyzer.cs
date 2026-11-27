@@ -12,71 +12,73 @@ public class StandardMatchupAnalyzer(IDamageEvaluator damageEvaluator)
 {
     #region EngagementMatchupAnalyzerBase Overrides
 
-    protected override StrikeAssessment ProcessStrike(IEngagementMatchupContext context, Dictionary<object?, List<AppliedEngagementModifier>> appliedModifiers, EngagementParticipant initiator, DamageSource source, EngagementParticipant target)
+    protected override StrikeAssessment ProcessStrike(IEngagementMatchupContext context, 
+        Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> appliedModifiers, EngagementParticipantSnapshot initiator, DamageSourceSnapshot source,
+        EngagementParticipantSnapshot target)
     {
-        var baseDamage = context.ProbabilityRoller.Roll(source.DamageRange);
-        var isCritical = context.ProbabilityRoller.Chance(source.CriticalChance);
-        var damageMultiplier = isCritical ? context.ProbabilityRoller.Roll(source.CriticalMultiplier) : 1;
+        var baseDamage = context.ProbabilityRoller.Roll(source.Composition.DamageRange);
+        var isCritical = context.ProbabilityRoller.Chance(source.Composition.CriticalChance);
+        var damageMultiplier = isCritical ? context.ProbabilityRoller.Roll(source.Composition.CriticalMultiplier) : 1;
 
         var trueDamage = baseDamage * damageMultiplier;
 
-        var mitigations = new List<StrikeMitigation>();
+        var mitigations = new List<(DamageMitigatorSnapshot Snapshot, StrikeMitigation Mitigation)>();
 
-        foreach (var mitigator in target.DamageMitigators)
+        foreach (var mitigator in target.MitigatorSnapshots)
         {
-            var protection = context.ProbabilityRoller.Roll(mitigator.ProtectionRange);
-            var effectiveness = damageEvaluator.EvaluateEffectiveness(source, mitigator);
+            var protection = context.ProbabilityRoller.Roll(mitigator.Composition.ProtectionRange);
+            var effectiveness = damageEvaluator.EvaluateEffectiveness(source.Source, mitigator.Mitigator);
 
             var weighted = trueDamage * effectiveness;
 
             var protectionApplied = Math.Min(protection, weighted);
             var damageOut = weighted - protectionApplied;
 
-            mitigations.Add(new StrikeMitigation
+            mitigations.Add((mitigator, new StrikeMitigation
             {
-                Mitigator = mitigator,
+                Mitigator = mitigator.Mitigator,
                 Protection = protection,
                 StrikeEffectiveness = effectiveness,
                 AppliedProtection = protectionApplied
-            });
+            }));
 
             trueDamage = damageOut;
         }
 
-        appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source, EngagementModifierRollCondition.OnStrike));
+        appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source.Composition, EngagementModifierRollCondition.OnStrike));
         if (baseDamage != trueDamage)
         {
-            appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source, EngagementModifierRollCondition.OnDamageMitigated));
+            appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source.Composition, EngagementModifierRollCondition.OnDamageMitigated));
         }
         if (trueDamage > 0)
         {
-            appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source, EngagementModifierRollCondition.OnDamageIncurred));
+            appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source.Composition, EngagementModifierRollCondition.OnDamageIncurred));
         }
         if (isCritical)
         {
-             appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source, EngagementModifierRollCondition.OnCritical));
+             appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source.Composition, EngagementModifierRollCondition.OnCritical));
         }
 
         AttemptCounterStrike(context, target, initiator);
 
         return new()
         {
-            Striker = initiator,
-            Target = target,
+            Striker = initiator.Participant,
+            Target = target.Participant,
             Impact = new()
             {
-                DamageSource = source.Entity,
+                DamageSource = source.Source,
                 Damage = baseDamage,
                 DamageMultiplier = damageMultiplier,
-                AppliedModifiers = appliedModifiers.TryGetValue(source.Entity, out var sourceModifiers) ? sourceModifiers : []
+                AppliedModifiers = appliedModifiers.TryGetValue(source.Composition, out var sourceModifiers) ? sourceModifiers : []
             },
             Mitigations = [.. mitigations.Select(m => new StrikeMitigation() 
             {
-                Mitigator = m.Mitigator,
-                Protection = m.Protection,
-                StrikeEffectiveness = m.StrikeEffectiveness,
-                AppliedProtection = m.AppliedProtection,
-                AppliedModifiers = appliedModifiers.TryGetValue(m.Mitigator, out var mitigatorModifiers) ? mitigatorModifiers : []
+                Mitigator = m.Snapshot.Mitigator,
+                Protection = m.Mitigation.Protection,
+                StrikeEffectiveness = m.Mitigation.StrikeEffectiveness,
+                AppliedProtection = m.Mitigation.AppliedProtection,
+                AppliedModifiers = appliedModifiers.TryGetValue(m.Snapshot.Composition, out var mitigatorModifiers) ? mitigatorModifiers : []
             })],
             TrueDamage = baseDamage,
             Classification = ClassifyStrike(trueDamage, baseDamage)

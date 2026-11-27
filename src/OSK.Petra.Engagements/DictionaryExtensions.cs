@@ -1,16 +1,14 @@
 ﻿using OSK.Petra.Engagements.Models;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace OSK.Petra.Engagements;
 
 public static class DictionaryExtensions
 {
-    extension(Dictionary<object?, List<AppliedEngagementModifier>> lookup)
+    extension(Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> lookup)
     {
-        public void Merge(Dictionary<object?, List<AppliedEngagementModifier>> other)
+        public void Merge(Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> other)
         {
             if (other is null)
             {

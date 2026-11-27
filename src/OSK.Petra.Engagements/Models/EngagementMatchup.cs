@@ -7,9 +7,9 @@ public readonly struct EngagementMatchup
 {
     #region Variables
 
-    public EngagementParticipant Initiator { get; }
+    public IEngagementParticipant Initiator { get; }
 
-    public EngagementParticipant Target { get; }
+    public IEngagementParticipant Target { get; }
 
     public float Distance { get; }
 
@@ -19,12 +19,12 @@ public readonly struct EngagementMatchup
 
     #region Constructors
 
-    public EngagementMatchup(EngagementParticipant initiator, EngagementParticipant target, float distance)
+    public EngagementMatchup(IEngagementParticipant initiator, IEngagementParticipant target, float distance)
         : this(initiator, target, distance, null)
     {
     }
 
-    private EngagementMatchup(EngagementParticipant initiator, EngagementParticipant target, float distance, Type? analyzerType)
+    private EngagementMatchup(IEngagementParticipant initiator, IEngagementParticipant target, float distance, Type? analyzerType)
     {
         Initiator = initiator ?? throw new ArgumentNullException(nameof(initiator));
         Target = target ?? throw new ArgumentNullException(nameof(target));

@@ -10,10 +10,10 @@ public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {
-        IServiceCollection AddEngagementSystem()
+        public IServiceCollection AddEngagementSystem()
             => services.AddEngagementSystem(_ => { });
 
-        IServiceCollection AddEngagementSystem(Action<EngagementSystemOptions> configurator)
+        public IServiceCollection AddEngagementSystem(Action<EngagementSystemOptions> configurator)
         {
             services.AddTransient<IEngagementSystem, EngagementSystem>();
             services.Configure(configurator);

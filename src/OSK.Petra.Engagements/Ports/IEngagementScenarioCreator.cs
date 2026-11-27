@@ -1,7 +1,6 @@
 ﻿using OSK.Petra.Engagements.Models;
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace OSK.Petra.Engagements.Ports;
 
@@ -9,7 +8,7 @@ public interface IEngagementScenarioCreator
 {
     IEngagementScenarioCreator WithMatchup(EngagementMatchup matchup);
 
-    IEngagementScenarioCreator WithGlobalModifier(EngagementModifier modifier);
+    IEngagementScenarioCreator WithGlobalModifier(IEngagementModifier modifier);
 
     IEngagementScenarioCreator WithProperty<T>(EngagementProperty<T> property, T value);
 

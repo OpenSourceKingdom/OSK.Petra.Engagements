@@ -1,6 +1,4 @@
-﻿using OSK.Petra.Engagements.Models;
-
-namespace OSK.Petra.Engagements.Options;
+﻿namespace OSK.Petra.Engagements.Options;
 
 public class ScenarioPredictionOptions: ScenarioOptions
 {

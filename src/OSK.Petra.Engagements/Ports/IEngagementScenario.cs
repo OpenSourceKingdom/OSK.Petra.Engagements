@@ -5,9 +5,9 @@ namespace OSK.Petra.Engagements.Ports;
 
 public interface IEngagementScenario
 {
-    IEnumerable<EngagementParticipant> Participants { get; }
+    IEnumerable<IEngagementParticipant> Participants { get; }
 
-    IEnumerable<EngagementModifier> GlobalModifiers { get; }
+    IEnumerable<IEngagementModifier> GlobalModifiers { get; }
 
     EngagementProperties ExtraProperties { get; }
 

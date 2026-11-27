@@ -7,12 +7,12 @@ public class StrikeAssessment
     /// <summary>
     /// The entity performing the strike in the assessment
     /// </summary>
-    public required object Striker { get; init; }
+    public required IEngagementParticipant Striker { get; init; }
 
     /// <summary>
     /// The entity receiving damage in the assessment
     /// </summary>
-    public required object Target { get; init; }
+    public required IEngagementParticipant Target { get; init; }
 
     public required StrikeImpact Impact { get; init; }
 

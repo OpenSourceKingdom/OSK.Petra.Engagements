@@ -1,5 +1,4 @@
-﻿using OSK.DataStructures;
-using OSK.Hexagonal.MetaData;
+﻿using OSK.Hexagonal.MetaData;
 using OSK.Petra.Engagements.Models;
 
 namespace OSK.Petra.Engagements.Ports;
@@ -7,5 +6,5 @@ namespace OSK.Petra.Engagements.Ports;
 [HexagonalIntegration(HexagonalIntegrationType.ConsumerRequired)]
 public interface IDamageEvaluator
 {
-    float EvaluateEffectiveness(DamageSource damageSource, DamageMitigator mitigator);
+    float EvaluateEffectiveness(IDamageSource damageSource, IDamageMitigator mitigator);
 }

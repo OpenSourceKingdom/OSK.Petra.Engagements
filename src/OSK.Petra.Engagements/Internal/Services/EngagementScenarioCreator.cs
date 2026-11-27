@@ -2,7 +2,6 @@
 using OSK.Petra.Engagements.Ports;
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace OSK.Petra.Engagements.Internal.Services;
 
@@ -11,7 +10,7 @@ internal class EngagementScenarioCreator : IEngagementScenarioCreator
     #region Variables
 
     private Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator>? _enumeratorFactory;
-    private readonly List<EngagementModifier> _modifiers = []; 
+    private readonly List<IEngagementModifier> _modifiers = []; 
     private readonly List<EngagementMatchup> _matchups = [];
     private readonly EngagementProperties _properties = new();
 
@@ -25,7 +24,7 @@ internal class EngagementScenarioCreator : IEngagementScenarioCreator
         return this;
     }
 
-    public IEngagementScenarioCreator WithGlobalModifier(EngagementModifier modifier)
+    public IEngagementScenarioCreator WithGlobalModifier(IEngagementModifier modifier)
     {
         if (modifier is null)
         {

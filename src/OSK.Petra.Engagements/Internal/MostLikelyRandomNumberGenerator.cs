@@ -1,9 +1,6 @@
-﻿using OSK.Petra.Engagements.Models;
-using OSK.Petra.Probabilities.Models;
+﻿using OSK.Petra.Probabilities.Models;
 using OSK.Petra.Probabilities.Ports;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace OSK.Petra.Engagements.Internal;
 

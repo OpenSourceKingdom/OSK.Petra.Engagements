@@ -1,10 +1,10 @@
 ﻿namespace OSK.Petra.Engagements.Models;
 
-public class AppliedEngagementModifier(EngagementModifier modifier, EngagementParticipant? holder = null)
+public class AppliedEngagementModifier(IEngagementModifier modifier, IEngagementParticipant? holder = null)
 {
-    public EngagementParticipant? Holder { get; } = holder;
+    public IEngagementParticipant? Holder { get; } = holder;
 
-    public EngagementModifier Modifier { get; } = modifier;
+    public IEngagementModifier Modifier { get; } = modifier;
 
     public int UsageAttempts { get; set; }
 

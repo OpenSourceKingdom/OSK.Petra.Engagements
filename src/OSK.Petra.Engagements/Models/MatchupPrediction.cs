@@ -2,11 +2,11 @@
 
 public class MatchupPrediction
 {
-    public required EngagementParticipant Initiator { get; init; }
-    
-    public required EngagementParticipant Target { get; init; }
-    
     public required MatchupValidation Validation { get; init; }
+
+    public required IEngagementParticipant Initiator { get; init; }
+    
+    public required IEngagementParticipant Target { get; init; }
 
     public required EngagementFavor Favor { get; init; }
 

@@ -1,7 +1,6 @@
 ﻿using OSK.Petra.Engagements.Options;
 using OSK.Petra.Engagements.Ports;
 using OSK.Petra.Probabilities.Ports;
-using System.Collections.Generic;
 
 namespace OSK.Petra.Engagements.Models;
 
@@ -11,9 +10,9 @@ public interface IEngagementMatchupContext
 
     IProbabilityRoller ProbabilityRoller { get; }
 
-    EngagementParticipant Initiator { get; }
+    EngagementParticipantSnapshot Initiator { get; }
 
-    EngagementParticipant Target { get; }
+    EngagementParticipantSnapshot Target { get; }
 
     float StrikeDistance { get; }
 
@@ -22,9 +21,5 @@ public interface IEngagementMatchupContext
     ScenarioMatchupOptions Options { get; }
 
     void BeginStrike();
-
-    void AddDamageSource(EngagementParticipant participant, DamageSource source);
-
-    void AddMitigator(EngagementParticipant participant, DamageMitigator mitigator);
 }
  

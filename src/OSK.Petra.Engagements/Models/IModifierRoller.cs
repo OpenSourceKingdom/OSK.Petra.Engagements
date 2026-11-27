@@ -2,15 +2,15 @@
 
 public interface IModifierRoller
 {
-    EngagementModifier Modifier { get; }
+    IEngagementModifier Modifier { get; }
 
-    EngagementParticipant? Holder { get; }
+    IEngagementParticipant? Holder { get; }
 
     float ChanceAdjustment { get; }
 
     float EffectiveChance { get; }
 
-    object? Entity { get; }
+    EngagementComposition? Entity { get; }
 
     int RollAttempts { get; }
 

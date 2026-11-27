@@ -7,7 +7,7 @@ public class StrikeMitigation
     /// <summary>
     /// The mitigator used
     /// </summary>
-    public required object Mitigator { get; init; }
+    public required IDamageMitigator Mitigator { get; init; }
 
     public required float Protection { get; init; }
 

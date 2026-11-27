@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using OSK.Petra.Engagements.Models;
 using OSK.Petra.Engagements.Options;
 using OSK.Petra.Engagements.Ports;
-using OSK.Petra.Probabilities;
 using OSK.Petra.Probabilities.RNG.Seeded;
 using System;
 using System.Collections.Generic;
@@ -45,12 +44,12 @@ internal class EngagementSystem(IOptions<EngagementSystemOptions> options, IServ
 
         var sampleAmount = options?.SampleAmount ?? 1;
 
-        var predictionSampleLookup = new Dictionary<(object Initiator, object Target), List<MatchupPrediction>>();
+        var predictionSampleLookup = new Dictionary<(IEngagementParticipant Initiator, IEngagementParticipant Target), List<MatchupPrediction>>();
         IterateMatchups(scenario, sampleAmount, options?.MatchupOptions, (analyzer, context) =>
         {
             var assessment = analyzer.AssessMatchup(context);
 
-            var key = (context.Initiator.Entity, context.Target.Entity);
+            var key = (context.Initiator.Participant, context.Target.Participant);
 
             if (!predictionSampleLookup.TryGetValue(key, out var matchupPredictions))
             {
@@ -130,7 +129,7 @@ internal class EngagementSystem(IOptions<EngagementSystemOptions> options, IServ
 
         foreach (var strike in assessment.StrikeAssessments)
         {
-            var byInitiator = ReferenceEquals(strike.Striker, assessment.Initiator.Entity);
+            var byInitiator = ReferenceEquals(strike.Striker, assessment.Initiator);
             var favor = GetFavor(strike.Classification);
 
             if (byInitiator)
@@ -192,24 +191,28 @@ internal class EngagementSystem(IOptions<EngagementSystemOptions> options, IServ
         var analyzerType = matchupOptions.DefaultMatchupAnalyzerType ?? options.Value.DefaultMatchupAnalyzerType ?? typeof(StandardMatchupAnalyzer);
         var scenarioAnalyzer = (IEngagementMatchupAnalyzer)ActivatorUtilities.CreateInstance(services, analyzerType);
 
-        var randomMode = matchupOptions.RandomMode ?? ProbabilityProvider.FromGenerator(new SeededRandomNumberGenerator());
+        var probabilityProvider = matchupOptions.ProbabilityProvider ?? ProbabilityProvider.FromGenerator(new SeededRandomNumberGenerator());
 
         var generation = 0;
 
-        while(generation < sampleAmount)
+        var engagementContext = new EngagementContext(scenario, probabilityProvider);
+
+        while (generation < sampleAmount)
         {
-            var modifierHandler = new ModifierRollerManager(scenario, randomMode);
+            probabilityProvider.UpdateGeneration(generation);
+
+            var modifierHandler = new ModifierRollerManager(engagementContext, engagementContext.ParticipantSnapshots, probabilityProvider);
             var enumerator = scenario.CreateEnumerator();
 
-            while (enumerator.TryGetNextMatchup(new EngagementContext(), out var matchup))
+            while (enumerator.TryGetNextMatchup(engagementContext, out var matchup))
             {
                 var analyzer = matchup.Value.AnalyerType is null
                     ? scenarioAnalyzer
                     : (IEngagementMatchupAnalyzer)ActivatorUtilities.CreateInstance(services, matchup.Value.AnalyerType);
 
                 var matchupModifierDetails = modifierHandler.GetMatchupModifierDetails(matchup.Value.Initiator, matchup.Value.Target);
-                var matchupContext = new EngagementMatchupContext(scenario, matchup.Value.Initiator, matchup.Value.Target, matchupModifierDetails, 
-                    matchup.Value.Distance, matchupOptions, randomMode.Roller!);
+                var matchupContext = new EngagementMatchupContext(scenario, engagementContext.GetParticipantSnapshot(matchup.Value.Initiator), 
+                    engagementContext.GetParticipantSnapshot(matchup.Value.Target), matchupModifierDetails, matchup.Value.Distance, matchupOptions, probabilityProvider.Roller!);
                 action(analyzer, matchupContext);
 
                 modifierHandler.EndMatchup();

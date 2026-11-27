@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 
 namespace OSK.Petra.Engagements.Models;
 
@@ -8,7 +7,7 @@ public class StrikeImpact
     /// <summary>
     /// The damage source that was utilized
     /// </summary>
-    public required object DamageSource { get; init; }
+    public required IDamageSource DamageSource { get; init; }
 
     /// <summary>
     /// The damage available to apply, after all applied effects, rolls, etc.
@@ -16,7 +15,7 @@ public class StrikeImpact
     /// <remarks>
     /// 💡Notes:
     /// <list type="bullet">
-    /// <item>This is damage that doesn't account for the <see cref="StrikeClassification"/> and related <see cref="Effectiveness"/></item>
+    /// <item>This is damage that doesn't account for the <see cref="StrikeClassification"/> and related <see cref="DamageMultiplier"/></item>
     /// </list>
     /// </remarks>
     public required float Damage { get; init; }

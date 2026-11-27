@@ -12,7 +12,7 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
 {
     #region Variables
 
-    private Tuple<EngagementParticipant, EngagementParticipant>? _counterStrikeMatchup;
+    private Tuple<EngagementParticipantSnapshot, EngagementParticipantSnapshot>? _counterStrikeMatchup;
     private int _counterStrikeChainCount = 0;
 
     #endregion
@@ -28,18 +28,18 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
 
         var validation = ValidateMatchup(context);
 
-        var appliedModifiers = new Dictionary<object?, List<AppliedEngagementModifier>>();
+        var appliedModifiers = new Dictionary<EngagementComposition?, List<AppliedEngagementModifier>>();
 
         return new()
         {
             Validation = validation,
-            Initiator = context.Initiator,
-            Target = context.Target,
+            Initiator = context.Initiator.Participant,
+            Target = context.Target.Participant,
             StrikeAssessments = validation.IsValid
                 ? [.. ProcessStrikes(context, appliedModifiers, context.Initiator, context.Target)]
                 : [],
-            ModifiersAppliedToInitiator = appliedModifiers.TryGetValue(context.Initiator.Entity, out var initiatorModifiers) ? initiatorModifiers : [],
-            ModifiersAppliedToTarget = appliedModifiers.TryGetValue(context.Target.Entity, out var targetModifiers) ? targetModifiers : [],
+            ModifiersAppliedToInitiator = appliedModifiers.TryGetValue(context.Initiator.Composition, out var initiatorModifiers) ? initiatorModifiers : [],
+            ModifiersAppliedToTarget = appliedModifiers.TryGetValue(context.Target.Composition, out var targetModifiers) ? targetModifiers : [],
         };
     }
 
@@ -47,7 +47,7 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
 
     #region Helpers
 
-    protected void AttemptCounterStrike(IEngagementMatchupContext context, EngagementParticipant counterInitiator, EngagementParticipant target)
+    protected void AttemptCounterStrike(IEngagementMatchupContext context, EngagementParticipantSnapshot counterInitiator, EngagementParticipantSnapshot target)
     {
         var counterStrikeDepth = _counterStrikeChainCount / 2;
         if (context.Options.CounterStrikeOptions is not { Mode: not CounterStrikeMode.None } || counterStrikeDepth >= context.Options.CounterStrikeOptions.MaxCounterStrikeDepth)
@@ -58,13 +58,13 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
         {
             return;
         }
-        if (counterInitiator.DamageSources is not { Count: >0 } || counterInitiator.DamageSources.All(source => !source.StrikeRange.Contains(context.StrikeDistance)))
+        if (counterInitiator.DamageSourceSnapshots is not { Count: >0 } || counterInitiator.DamageSourceSnapshots.All(source => !source.Composition.StrikeRange.Contains(context.StrikeDistance)))
         {
             return;
         }
 
-        var performCounter = counterInitiator.CounterStrikeChance > 0
-            ? counterInitiator.CounterStrikeChance >= 1 ? true : context.ProbabilityRoller.Chance(counterInitiator.CounterStrikeChance)
+        var performCounter = counterInitiator.Composition.CounterStrikeChance > 0
+            ? counterInitiator.Composition.CounterStrikeChance >= 1 ? true : context.ProbabilityRoller.Chance(counterInitiator.Composition.CounterStrikeChance)
             : false;
         if (performCounter)
         {
@@ -73,13 +73,14 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
         }
     }
 
-    protected abstract StrikeAssessment ProcessStrike(IEngagementMatchupContext context, Dictionary<object?, List<AppliedEngagementModifier>> appliedModifiers, EngagementParticipant initiator, DamageSource source, EngagementParticipant target);
+    protected abstract StrikeAssessment ProcessStrike(IEngagementMatchupContext context, Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> appliedModifiers, 
+        EngagementParticipantSnapshot initiator, DamageSourceSnapshot source, EngagementParticipantSnapshot target);
 
-    protected virtual Dictionary<object?, List<AppliedEngagementModifier>> ProcessModifiers(IEngagementMatchupContext context, EngagementParticipant initiator, EngagementParticipant target, 
-        EngagementPhase phase, DamageSource? damageSource = null, EngagementModifierRollCondition? condition = null)
+    protected virtual Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> ProcessModifiers(IEngagementMatchupContext context, EngagementParticipantSnapshot initiator,
+        EngagementParticipantSnapshot target, EngagementPhase phase, DamageSourceComposition? damageSource = null, EngagementModifierRollCondition? condition = null)
     {
-        var appliedModifiers = new Dictionary<object?, List<AppliedEngagementModifier>>();
-        void RollModifiers(object? entity, IEnumerable<IModifierRoller> rollers)
+        var appliedModifiers = new Dictionary<EngagementComposition?, List<AppliedEngagementModifier>>();
+        void RollModifiers(EngagementComposition? entity, IEnumerable<IModifierRoller> rollers)
         {
             foreach (var modifierRoller in rollers.Where(roller => roller.CanRoll))
             {
@@ -97,7 +98,7 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
                         AppliedCount = modifierRoller.RollsSucceeded
                     });
 
-                    if (modifierRoller.Modifier.Entity is IEngagementMatchupModifier matchupModifier)
+                    if (modifierRoller.Modifier is IEngagementMatchupModifier matchupModifier)
                     {
                         matchupModifier.Modify(context);
                     }
@@ -108,31 +109,31 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
         RollModifiers(null, context.ModifierDetails.ScenarioModifiers);
         RollModifiers(null, context.ModifierDetails.MatchupModifiers);
 
-        var initiatorLookup = context.ModifierDetails.GetParticipantModifierLookup(initiator);
-        if (initiatorLookup.TryGetValue(initiator.Entity, out var initiatorModifiers))
+        var initiatorLookup = context.ModifierDetails.GetParticipantModifierLookup(initiator.Participant);
+        if (initiatorLookup.TryGetValue(initiator.Composition, out var initiatorModifiers))
         {
-            RollModifiers(initiator.Entity, initiatorModifiers);
+            RollModifiers(initiator.Composition, initiatorModifiers);
         }
-        if (damageSource is not null && initiatorLookup.TryGetValue(damageSource.Entity, out var damageSourceModifiers))
+        if (damageSource is not null && initiatorLookup.TryGetValue(damageSource, out var damageSourceModifiers))
         {
             RollModifiers(damageSource, damageSourceModifiers);
         }
 
-        var targetLookup = context.ModifierDetails.GetParticipantModifierLookup(target);
-        var mitigators = target.DamageMitigators ?? [];
+        var targetLookup = context.ModifierDetails.GetParticipantModifierLookup(target.Participant);
+        var mitigators = target.MitigatorSnapshots ?? [];
         foreach (var mitigator in mitigators)
         {
-            if (targetLookup.TryGetValue(mitigator, out var mitigatorModifiers))
+            if (targetLookup.TryGetValue(mitigator.Composition, out var mitigatorModifiers))
             {
-                RollModifiers(mitigator, mitigatorModifiers);
+                RollModifiers(mitigator.Composition, mitigatorModifiers);
             }
         }
 
         return appliedModifiers;
     }
 
-    protected virtual IEnumerable<StrikeAssessment> ProcessStrikes(IEngagementMatchupContext context, Dictionary<object?, List<AppliedEngagementModifier>> matchupModifiers,
-        EngagementParticipant initiator, EngagementParticipant target)
+    protected virtual IEnumerable<StrikeAssessment> ProcessStrikes(IEngagementMatchupContext context, Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> matchupModifiers,
+        EngagementParticipantSnapshot initiator, EngagementParticipantSnapshot target)
     {
         matchupModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Start));
 
@@ -144,19 +145,19 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
             target = _counterStrikeMatchup?.Item2 ?? target;
             _counterStrikeMatchup = null;
 
-            foreach (var damageSource in initiator.DamageSources)
+            foreach (var damageSource in initiator.DamageSourceSnapshots)
             {
                 context.BeginStrike();
 
-                var strikeModifiers = new Dictionary<object?, List<AppliedEngagementModifier>>();
+                var strikeModifiers = new Dictionary<EngagementComposition?, List<AppliedEngagementModifier>>();
 
-                var pre = ProcessModifiers(context, initiator, target, EngagementPhase.PreStrike, damageSource);
+                var pre = ProcessModifiers(context, initiator, target, EngagementPhase.PreStrike, damageSource.Composition);
                 strikeModifiers.Merge(pre);
                 matchupModifiers.Merge(pre);
 
                 var assessment = ProcessStrike(context, strikeModifiers, initiator, damageSource, target);
 
-                var post = ProcessModifiers(context, initiator, target, EngagementPhase.PostStrike, damageSource);
+                var post = ProcessModifiers(context, initiator, target, EngagementPhase.PostStrike, damageSource.Composition);
                 matchupModifiers.Merge(post);
                 // see the PostStrike note below for getting `post` into the assessment
 
@@ -200,22 +201,22 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
 
     protected virtual MatchupValidation ValidateMatchup(IEngagementMatchupContext context)
     {
-        if (context.Initiator is { DamageSources: null or { Count: 0 } })
+        if (context.Initiator is { DamageSourceSnapshots: null or { Count: 0 } })
         {
             return new MatchupValidation(MatchupStatus.InvalidMatchup, "The initiator must contain a damage source.");
         }
-        if (context.Initiator.DamageSources.All(source => !source.StrikeRange.Contains(context.StrikeDistance)))
+        if (context.Initiator.DamageSourceSnapshots.All(source => !source.Composition.StrikeRange.Contains(context.StrikeDistance)))
         {
             return new MatchupValidation(MatchupStatus.OutOfRange, $"The initiator has no damage sources that can stike at the distance required ({context.StrikeDistance}).");
         }
         if (context.Options.FriendlyFireMode is not FriendlyFireMode.Unrestricted)
         {
-            var isFriendlyFire = IsFriendlyFire(context.Initiator, context.Target);
+            var isFriendlyFire = IsFriendlyFire(context.Initiator.Participant, context.Target.Participant);
             var message = context.Options.FriendlyFireMode switch
             {
                 FriendlyFireMode.Disallowed when isFriendlyFire => "Friendly fire is not allowed.",
-                FriendlyFireMode.OwnerAllowed when isFriendlyFire && context.Initiator.OwnerId != context.Target.OwnerId => "Friendly fire on team is not allowed.",
-                FriendlyFireMode.TeamAllowed when isFriendlyFire && context.Initiator.OwnerId == context.Target.OwnerId => "Friendly fire on the same owner is not allowed.",
+                FriendlyFireMode.OwnerAllowed when isFriendlyFire && context.Initiator.Participant.OwnerId != context.Target.Participant.OwnerId => "Friendly fire on team is not allowed.",
+                FriendlyFireMode.TeamAllowed when isFriendlyFire && context.Initiator.Participant.OwnerId == context.Target.Participant.OwnerId => "Friendly fire on the same owner is not allowed.",
                 _ => null
             };
 
@@ -228,7 +229,7 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
         return new MatchupValidation(MatchupStatus.Resolved);
     }
 
-    protected bool IsFriendlyFire(EngagementParticipant initiator, EngagementParticipant target)
+    protected bool IsFriendlyFire(IEngagementParticipant initiator, IEngagementParticipant target)
         => initiator.OwnerId == target.OwnerId || (initiator.TeamId is { } teamId && target.TeamId == teamId);
 
     #endregion

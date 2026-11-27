@@ -6,9 +6,9 @@ public class MatchupAssessment
 {
     public required MatchupValidation Validation { get; init; }
 
-    public required EngagementParticipant Initiator { get; init; }
+    public required IEngagementParticipant Initiator { get; init; }
 
-    public required EngagementParticipant Target { get; init; }
+    public required IEngagementParticipant Target { get; init; }
 
     public IReadOnlyCollection<StrikeAssessment> StrikeAssessments { get; init; } = [];
 

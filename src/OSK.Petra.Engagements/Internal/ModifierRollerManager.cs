@@ -1,7 +1,6 @@
 ﻿using OSK.Petra.Engagements.Internal.Services;
 using OSK.Petra.Engagements.Models;
 using OSK.Petra.Engagements.Ports;
-using OSK.Petra.Probabilities.Ports;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -11,8 +10,10 @@ internal class ModifierRollerManager
 {
     #region Variables
 
+    private readonly EngagementContext _context;
+
     private readonly List<ModifierRoller> _scenarioModifiers = [];
-    private readonly Dictionary<object, List<ModifierRoller>> _entityModifiers = [];
+    private readonly Dictionary<EngagementComposition, List<ModifierRoller>> _compositionModifiers = [];
     private readonly Dictionary<int, List<ModifierRoller>> _ownerModifiers = [];
     private readonly Dictionary<int, List<ModifierRoller>> _teamModifiers = [];
     private readonly Dictionary<int, List<ModifierRoller>> _enemyModifiers = [];
@@ -21,13 +22,14 @@ internal class ModifierRollerManager
 
     #region Constructors
 
-    public ModifierRollerManager(IEngagementScenario scenario, ProbabilityProvider randomMode)
+    public ModifierRollerManager(EngagementContext context, IEnumerable<EngagementParticipantSnapshot> participantSnapshots, ProbabilityProvider probabilityProvider)
     {
-        _scenarioModifiers.AddRange(scenario.GlobalModifiers.Where(m => m.Scope is EngagementModifierScope.Entity || m.Scope is EngagementModifierScope.Global)
-            .Select(modifier => new ModifierRoller(modifier, randomMode)));
-        foreach (var participant in scenario.Participants)
+        _context = context;
+        _scenarioModifiers.AddRange(context.Scenario.GlobalModifiers.Where(m => m.Scope is EngagementModifierScope.Entity || m.Scope is EngagementModifierScope.Global)
+            .Select(m => new ModifierRoller(m, probabilityProvider)));
+        foreach (var snapshot in participantSnapshots)
         {
-            AddParticipantModifiers(participant, randomMode);
+            AddParticipantModifiers(snapshot, probabilityProvider);
         }
     }
 
@@ -43,7 +45,7 @@ internal class ModifierRollerManager
         }
     }
 
-    public MatchupModifierDetails GetMatchupModifierDetails(EngagementParticipant participant, EngagementParticipant adversary)
+    public MatchupModifierDetails GetMatchupModifierDetails(IEngagementParticipant participant, IEngagementParticipant adversary)
     {
         var participantModifierDetails = GetParticipantMatchupModifiers(participant, adversary);
         var adversaryModifierDetails = GetParticipantMatchupModifiers(adversary, participant);
@@ -53,10 +55,10 @@ internal class ModifierRollerManager
                                                                                 .SelectMany(group => group.Key is null ? group.ToArray() : [group.First()])
                                                                                 .ToArray();
 
-        return new(_scenarioModifiers, uniqueMatchupModifiers, new Dictionary<object, IReadOnlyDictionary<object, IReadOnlyCollection<IModifierRoller>>>()
+        return new(_scenarioModifiers, uniqueMatchupModifiers, new Dictionary<IEngagementParticipant, IReadOnlyDictionary<EngagementComposition, IReadOnlyCollection<IModifierRoller>>>()
         {
-            { participant.Entity, participantModifierDetails.EntityModiiferLookup },
-            { adversary.Entity, adversaryModifierDetails.EntityModiiferLookup }
+            { participant, participantModifierDetails.EntityModiiferLookup },
+            { adversary, adversaryModifierDetails.EntityModiiferLookup }
         });
     }
 
@@ -64,13 +66,16 @@ internal class ModifierRollerManager
 
     #region Helpers
 
-    private (IReadOnlyDictionary<object, IReadOnlyCollection<IModifierRoller>> EntityModiiferLookup, IEnumerable<IModifierRoller> MatchupModifiers) GetParticipantMatchupModifiers(EngagementParticipant participant, EngagementParticipant adversary)
+    private (IReadOnlyDictionary<EngagementComposition, IReadOnlyCollection<IModifierRoller>> EntityModiiferLookup, IEnumerable<IModifierRoller> MatchupModifiers) GetParticipantMatchupModifiers(IEngagementParticipant participant, IEngagementParticipant adversary)
     {
+        var participantSnapshot = _context.GetParticipantSnapshot(participant);
+        var adversarySnapshot = _context.GetParticipantSnapshot(adversary);
+
         var ownerModifiers = _ownerModifiers.TryGetValue(participant.OwnerId, out var o) ? o : [];
         var allyModiifers = _teamModifiers.TryGetValue(GetTeamId(participant), out var a) ? a : [];
 
-        var allParticipantModifiers = _entityModifiers.TryGetValue(participant.Entity, out var p) ? p : [];
-        var allAdversaryModifiers = _entityModifiers.TryGetValue(adversary.Entity, out var am) ? am : [];
+        var allParticipantModifiers = _compositionModifiers.TryGetValue(participantSnapshot.Composition, out var p) ? p : [];
+        var allAdversaryModifiers = _compositionModifiers.TryGetValue(adversarySnapshot.Composition, out var am) ? am : [];
 
         var participantModifiers = allParticipantModifiers.Where(m => m.Modifier.Scope is EngagementModifierScope.Participant);
         var matchupModifiers = allParticipantModifiers.Where(m => m.Modifier.Scope is EngagementModifierScope.Matchup)
@@ -79,73 +84,90 @@ internal class ModifierRollerManager
         var adversaryParticipantModifiers = allAdversaryModifiers.Where(m => m.Modifier.Scope is EngagementModifierScope.Adversary);
         var enemyModifiers = _enemyModifiers.TryGetValue(GetTeamId(adversary), out var em) ? em : [];
 
-        Dictionary<object, List<IModifierRoller>> entityModifierLookup = new()
+        Dictionary<EngagementComposition, List<IModifierRoller>> compositionModifierLookup = new()
         {
-            { participant.Entity, [.. participantModifiers.Concat(ownerModifiers).Concat(allyModiifers).Concat(adversaryParticipantModifiers).Concat(enemyModifiers) ] }
+            { participantSnapshot.Composition, [.. participantModifiers.Concat(ownerModifiers).Concat(allyModiifers).Concat(adversaryParticipantModifiers).Concat(enemyModifiers) ] }
         };
-        foreach (var entity in participant.DamageSources.Select(source => source.Entity).Concat(participant.DamageMitigators.Select(mitigator => mitigator.Entity)))
+
+        IEnumerable<EngagementComposition> compositions = participantSnapshot.DamageSourceSnapshots
+                                                                                .Select(source => (EngagementComposition) source.Composition)
+                                                                                .Concat(participantSnapshot.MitigatorSnapshots.Select(mitigator => mitigator.Composition));
+
+        foreach (var composition in compositions)
         {
-            if (!entityModifierLookup.TryGetValue(entity, out var modifierList))
+            if (!compositionModifierLookup.TryGetValue(composition, out var modifierList))
             {
                 modifierList = [];
-                entityModifierLookup[entity] = modifierList;
+                compositionModifierLookup[composition] = modifierList;
             }
 
-            if (_entityModifiers.TryGetValue(entity, out var entityModifiers))
+            if (_compositionModifiers.TryGetValue(composition, out var entityModifiers))
             {
                 modifierList.AddRange(entityModifiers.Where(m => m.Modifier.Scope is EngagementModifierScope.Entity));
             }
         }
 
-        return (entityModifierLookup.ToDictionary(kvp => kvp.Key, kvp => (IReadOnlyCollection<IModifierRoller>)kvp.Value), matchupModifiers);
+        return (compositionModifierLookup.ToDictionary(kvp => kvp.Key, kvp => (IReadOnlyCollection<IModifierRoller>)kvp.Value), matchupModifiers);
     }
 
     private IEnumerable<ModifierRoller> AllModifiers()
         => _scenarioModifiers
-                         .Concat(_entityModifiers.Values.SelectMany(v => v))
+                         .Concat(_compositionModifiers.Values.SelectMany(v => v))
                          .Concat(_ownerModifiers.Values.SelectMany(v => v))
                          .Concat(_teamModifiers.Values.SelectMany(v => v))
                          .Concat(_enemyModifiers.Values.SelectMany(v => v));
 
-    private void AddParticipantModifiers(EngagementParticipant participant, ProbabilityProvider randomMode)
+    private void AddParticipantModifiers(EngagementParticipantSnapshot snapshot, ProbabilityProvider probabilityProvider)
     {
-        void AddModifier(EngagementParticipant participant, object entity, EngagementModifier modifier)
+        void AddModifier(EngagementParticipantSnapshot participantSnapshot, EngagementComposition entity, IEngagementModifier modifier)
         {
             var list = modifier.Scope switch
             {
                 EngagementModifierScope.Global => _scenarioModifiers,
-                EngagementModifierScope.Owner => GetModifierList(_ownerModifiers, participant.OwnerId),
+                EngagementModifierScope.Owner => GetModifierList(_ownerModifiers, participantSnapshot.Participant.OwnerId),
                 EngagementModifierScope.Team
-                    => GetModifierList(_teamModifiers, GetTeamId(participant)),
+                    => GetModifierList(_teamModifiers, GetTeamId(participantSnapshot.Participant)),
                 EngagementModifierScope.Enemy
-                    => GetModifierList(_enemyModifiers, GetTeamId(participant)),
+                    => GetModifierList(_enemyModifiers, GetTeamId(participantSnapshot.Participant)),
                 EngagementModifierScope.Participant or EngagementModifierScope.Adversary or EngagementModifierScope.Matchup
-                    => GetModifierList(_entityModifiers, participant.Entity),
+                    => GetModifierList(_compositionModifiers, participantSnapshot.Composition),
                 EngagementModifierScope.Entity
-                    => GetModifierList(_entityModifiers, entity),
+                    => GetModifierList(_compositionModifiers, entity),
                 _ => null
             };
 
-            list?.Add(new(modifier, participant, entity, randomMode));
+            list?.Add(new(modifier, participantSnapshot.Participant, entity, probabilityProvider));
         }
 
         var modifierGroups = new[]
         {
-            new { participant.Entity, participant.Modifiers }
+            new
+            {
+                Composition = (EngagementComposition)snapshot.Composition,
+                snapshot.Composition.Modifiers
+            }
         }
-        .Concat(participant.DamageSources.Select(source => new { source.Entity, source.Modifiers }))
-        .Concat(participant.DamageMitigators.Select(mitigator => new { mitigator.Entity, mitigator.Modifiers }));
+        .Concat(snapshot.DamageSourceSnapshots.Select(source => new
+        {
+            Composition = (EngagementComposition)source.Composition,
+            source.Composition.Modifiers
+        }))
+        .Concat(snapshot.MitigatorSnapshots.Select(mitigator => new
+        {
+            Composition = (EngagementComposition)mitigator.Composition,
+            mitigator.Composition.Modifiers
+        }));
 
         foreach (var modifierGroup in modifierGroups)
         {
             foreach (var modifier in modifierGroup.Modifiers)
             {
-                AddModifier(participant, modifierGroup.Entity, modifier);
+                AddModifier(snapshot, modifierGroup.Composition, modifier);
             }
         }
     }
 
-    private int GetTeamId(EngagementParticipant participant)
+    private int GetTeamId(IEngagementParticipant participant)
         => participant.TeamId.GetValueOrDefault(-participant.OwnerId);
 
     private static List<ModifierRoller> GetModifierList<TKey>(Dictionary<TKey, List<ModifierRoller>> dict, TKey key)
