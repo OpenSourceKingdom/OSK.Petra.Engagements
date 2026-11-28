@@ -1,5 +1,4 @@
 ﻿using OSK.DataStructures;
-using System.Collections.Generic;
 
 namespace OSK.Petra.Engagements.Models;
 

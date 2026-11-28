@@ -20,7 +20,7 @@ internal class EngagementScenarioCreator : IEngagementScenarioCreator
 
     public IEngagementScenarioCreator WithEnumerator(Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator> factory)
     {
-        _enumeratorFactory = factory ?? throw new InvalidOperationException("Engagement enumerator must be specified.");
+        _enumeratorFactory = factory ?? throw new ArgumentNullException("Engagement enumerator must be specified.");
         return this;
     }
 

@@ -1,6 +1,5 @@
 ﻿using OSK.Petra.Engagements.Internal.Services;
 using OSK.Petra.Engagements.Models;
-using OSK.Petra.Engagements.Ports;
 using System.Collections.Generic;
 using System.Linq;
 
