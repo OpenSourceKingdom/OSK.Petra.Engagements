@@ -58,16 +58,17 @@ internal class EngagementContext: IEngagementContext
         foreach (var participant in Scenario.Participants)
         {
             var participantComposition = participant.GetComposition();
-            var damageSnapshots = participantComposition.DamageSources.Select(d =>
+
+            var damageSnapshots = participantComposition.DamageSources?.Select(d =>
             {
                 var composition = d.GetComposition();
                 return new DamageSourceSnapshot(d, composition, composition.Modifiers.Select(m => new EngagementModifierSnapshot(m, m.GetSpecification())));
-            });
-            var mitigatorSnapshots = participantComposition.DamageMitigators.Select(d =>
+            }) ?? [];
+            var mitigatorSnapshots = participantComposition.DamageMitigators?.Select(d =>
             {
                 var composition = d.GetComposition();
                 return new DamageMitigatorSnapshot(d, composition, composition.Modifiers.Select(m => new EngagementModifierSnapshot(m, m.GetSpecification())));
-            });
+            }) ?? [];
 
             _snapshotLookup[participant] = new(participant, participantComposition, damageSnapshots, mitigatorSnapshots, 
                 participantComposition.Modifiers.Select(m => new EngagementModifierSnapshot(m, m.GetSpecification())));

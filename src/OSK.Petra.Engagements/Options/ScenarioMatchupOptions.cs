@@ -20,10 +20,12 @@ public class ScenarioMatchupOptions
 
     #region Helpers
 
-    public void WithAnalyzer<TAnalyzer>()
+    public ScenarioMatchupOptions WithAnalyzer<TAnalyzer>()
         where TAnalyzer: IEngagementMatchupAnalyzer
     {
         DefaultMatchupAnalyzerType = typeof(TAnalyzer);
+
+        return this;
     }
 
     #endregion

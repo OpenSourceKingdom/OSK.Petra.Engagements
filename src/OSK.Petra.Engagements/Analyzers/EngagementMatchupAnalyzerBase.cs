@@ -50,11 +50,11 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
     protected void AttemptCounterStrike(IEngagementMatchupContext context, EngagementParticipantSnapshot counterInitiator, EngagementParticipantSnapshot target)
     {
         var counterStrikeDepth = _counterStrikeChainCount / 2;
-        if (context.Options.CounterStrikeOptions is not { Mode: not CounterStrikeMode.None } || counterStrikeDepth >= context.Options.CounterStrikeOptions.MaxCounterStrikeDepth)
+        if (context.Options?.CounterStrikeOptions is not { Mode: not CounterStrikeMode.None } || counterStrikeDepth >= (context.Options?.CounterStrikeOptions?.MaxCounterStrikeDepth ?? 0))
         {
             return;
         }
-        if (context.Options.CounterStrikeOptions.Mode is CounterStrikeMode.TargetOnly && _counterStrikeChainCount >= 1)
+        if (context.Options?.CounterStrikeOptions.Mode is CounterStrikeMode.TargetOnly && _counterStrikeChainCount >= 1)
         {
             return;
         }
@@ -209,7 +209,7 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
         {
             return new MatchupValidation(MatchupStatus.OutOfRange, $"The initiator has no damage sources that can stike at the distance required ({context.StrikeDistance}).");
         }
-        if (context.Options.FriendlyFireMode is not FriendlyFireMode.Unrestricted)
+        if (context.Options is { FriendlyFireMode: not FriendlyFireMode.Unrestricted })
         {
             var isFriendlyFire = IsFriendlyFire(context.Initiator.Participant, context.Target.Participant);
             var message = context.Options.FriendlyFireMode switch
@@ -226,7 +226,7 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
             }
         }
 
-        return new MatchupValidation(MatchupStatus.Resolved);
+        return new MatchupValidation(MatchupStatus.Valid);
     }
 
     protected bool IsFriendlyFire(IEngagementParticipant initiator, IEngagementParticipant target)

@@ -4,7 +4,7 @@ public abstract class ScenarioOptions
 {
     #region Variables
 
-    public required ScenarioMatchupOptions MatchupOptions { get; init; }
+    public ScenarioMatchupOptions? MatchupOptions { get; init; }
 
     #endregion
 }

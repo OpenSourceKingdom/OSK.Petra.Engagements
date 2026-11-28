@@ -8,7 +8,7 @@ public readonly struct MatchupValidation(MatchupStatus status, string? message =
 
     #region Variables
 
-    public bool IsValid => Status is MatchupStatus.Resolved;
+    public bool IsValid => Status is MatchupStatus.Valid;
 
     public MatchupStatus Status { get; } = status;
 

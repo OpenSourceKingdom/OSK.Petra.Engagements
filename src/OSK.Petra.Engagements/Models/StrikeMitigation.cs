@@ -17,7 +17,7 @@ public class StrikeMitigation
     public required float AppliedProtection { get; init; }
 
     /// <summary>
-    /// The total effectiveness of the <see cref="BaseDamage"/> against the protection
+    /// The total effectiveness of the impact against the protection
     /// </summary>
     public float StrikeEffectiveness { get; init; }
 

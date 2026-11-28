@@ -3,9 +3,9 @@
 public enum MatchupStatus
 {
     /// <summary>
-    /// Resolved normally. Strikes and damage values are populated.
+    /// Valid normally. Strikes and damage values are populated.
     /// </summary>
-    Resolved,
+    Valid,
 
     /// <summary>
     /// Not resolved: the matchup was malformed (null participant, missing source).
