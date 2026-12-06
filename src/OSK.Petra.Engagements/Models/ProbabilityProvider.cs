@@ -2,6 +2,7 @@
 using OSK.Petra.Probabilities;
 using OSK.Petra.Probabilities.Ports;
 using System;
+using System.Security.Cryptography;
 
 namespace OSK.Petra.Engagements.Models;
 
@@ -9,13 +10,16 @@ public class ProbabilityProvider
 {
     #region Static
 
-    public readonly static ProbabilityProvider MostLikely = new(new MostLikelyRandomNumberGenerator());
+    public readonly static ProbabilityProvider MostLikely = new(Probability.CreateRoller(new MostLikelyRandomNumberGenerator()));
 
     public static ProbabilityProvider FromGenerator(IRandomNumberGenerator generator)
         => new(_ => generator);
 
     public static ProbabilityProvider FromFactory(Func<long, IRandomNumberGenerator> generatorFactory)
         => new(generatorFactory);
+
+    public static ProbabilityProvider FromRoller(IProbabilityRoller roller)
+        => new(roller);
 
     #endregion
 
@@ -27,9 +31,9 @@ public class ProbabilityProvider
 
     #region Constructors
 
-    private ProbabilityProvider(IRandomNumberGenerator randomNumberGenerator)
+    private ProbabilityProvider(IProbabilityRoller roller)
     {
-        Roller = Probability.CreateRoller(randomNumberGenerator);
+        Roller = roller ?? throw new ArgumentNullException(nameof(roller));
     }
 
     private ProbabilityProvider(Func<long, IRandomNumberGenerator> factory)

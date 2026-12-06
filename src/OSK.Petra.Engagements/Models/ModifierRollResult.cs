@@ -3,7 +3,7 @@
 public enum ModifierRollResult
 {
     /// <summary>Wrong phase or condition not met. Nothing was counted.</summary>
-    NotEligible,
+    InvalidRoll,
 
     /// <summary>A usage cap was reached before rolling. No draw, no attempt.</summary>
     Exhausted,

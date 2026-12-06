@@ -2,9 +2,9 @@
 
 public class EngagementModifierSpecification
 {
-    public float? Chance { get; init; }
+    public float? Chance { get; set; }
 
-    public int? MaxUsageCount { get; init; }
+    public int? MaxUsageCount { get; set; }
 
-    public int? MaxActivations { get; init; }
+    public int? MaxActivations { get; set; }
 }

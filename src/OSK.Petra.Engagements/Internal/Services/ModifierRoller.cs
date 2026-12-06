@@ -31,7 +31,7 @@ internal class ModifierRoller : IModifierRoller
         Modifier = modifier ?? throw new ArgumentNullException(nameof(modifier));
         _probabilityProvider = probabilityProvider ?? throw new ArgumentNullException(nameof(probabilityProvider));
 
-        _modifierSpecification = modifier.GetSpecification();
+        _modifierSpecification = modifier.GetSpecification() ?? throw new ArgumentNullException(nameof(_modifierSpecification));
     }
 
     public ModifierRoller(IEngagementModifier modifier, IEngagementParticipant holder, EngagementComposition entity, ProbabilityProvider random)
@@ -73,9 +73,9 @@ internal class ModifierRoller : IModifierRoller
 
     public int RollsSucceeded { get; private set; }
 
-    public bool CanRoll => _modifierSpecification.MaxUsageCount is null && _modifierSpecification.MaxActivations is null
-        || (_modifierSpecification.MaxUsageCount.HasValue && _modifierSpecification.MaxUsageCount < RollAttempts) 
-        || (_modifierSpecification.MaxActivations.HasValue && _modifierSpecification.MaxActivations < RollsSucceeded);
+    public bool CanRoll =>
+        (_modifierSpecification.MaxUsageCount is null || RollAttempts < _modifierSpecification.MaxUsageCount)
+        && (_modifierSpecification.MaxActivations is null || RollsSucceeded < _modifierSpecification.MaxActivations);
 
     public float EffectiveChance
         => _modifierSpecification.Chance.HasValue ? Math.Clamp(_modifierSpecification.Chance.Value + ChanceAdjustment, 0, 1) : 1;
@@ -84,7 +84,7 @@ internal class ModifierRoller : IModifierRoller
     {
         if (Modifier.Phase != phase)
         {
-            return ModifierRollResult.NotEligible;
+            return ModifierRollResult.InvalidRoll;
         }
 
         // An active persistent effect never rolls, counts nothing, and ignores caps and conditions.
@@ -94,13 +94,13 @@ internal class ModifierRoller : IModifierRoller
             return ModifierRollResult.Active;
         }
 
-        if (!ConditionMet(condition))
+        if (!ConditionMet(phase, condition))
         {
-            return ModifierRollResult.NotEligible;
+            return ModifierRollResult.InvalidRoll;
         }
 
         // Roll once per window
-        if (_activated is bool cached)
+        if (_persisting && _activated is bool cached)
         {
             return cached ? ModifierRollResult.Active : ModifierRollResult.Failed;
         }
@@ -162,8 +162,21 @@ internal class ModifierRoller : IModifierRoller
     private bool IsExhausted 
         => (_modifierSpecification.MaxUsageCount is int attempts && RollAttempts >= attempts) || (_modifierSpecification.MaxActivations is int activations && RollsSucceeded >= activations);
 
-    private bool ConditionMet(EngagementModifierRollCondition? condition)
-        => Modifier.Condition is EngagementModifierRollCondition.Always || condition == Modifier.Condition;
+    private bool ConditionMet(EngagementPhase phase, EngagementModifierRollCondition? condition)
+    {
+        if (Modifier.Condition is EngagementModifierRollCondition.Always)
+        {
+            return true;
+        }
+
+        var effectiveCondition = condition ?? phase switch
+        {
+            EngagementPhase.Strike => EngagementModifierRollCondition.OnStrike,
+            _ => null
+        };
+
+        return effectiveCondition == Modifier.Condition;
+    }
 
     private void ClearActivation()
     {

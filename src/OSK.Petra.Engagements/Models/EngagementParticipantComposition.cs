@@ -8,5 +8,5 @@ public class EngagementParticipantComposition: EngagementComposition
 
     public IReadOnlyCollection<IDamageMitigator> DamageMitigators { get; set; } = [];
 
-    public float CounterStrikeChance { get; init; }
+    public float CounterStrikeChance { get; set; }
 }
