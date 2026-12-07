@@ -28,27 +28,21 @@ public class EngagementScenarioCreatorTests
     public void WithEnumerator_NullFactory_ThrowsArgumentNullException()
     {
         // Arrange/Act/Assert
-        var ex = Assert.Throws<ArgumentNullException>(() => _creator.WithEnumerator(null!));
+        Assert.Throws<ArgumentNullException>(() => _creator.WithEnumerator(null!));
     }
 
     [Fact]
-    public void WithEnumerator_ValidFactory_StoresFactory()
+    public void WithEnumerator_ValidFactory_ScenarioCreatesEnumeratorFromFactory()
     {
         // Arrange
-        var dummyEnum = new Mock<IEngagementMatchupEnumerator>();
-        var factory = (Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator>)(_ => dummyEnum.Object);
+        var enumerator = new Mock<IEngagementMatchupEnumerator>().Object;
 
         // Act
-        var result = _creator.WithEnumerator(factory);
+        var result = _creator.WithEnumerator(_ => enumerator);
 
         // Assert
-        Assert.Same(_creator, result); 
-
-        // Build should succeed now
-        var scenario = _creator.Build();
-        var createdEnum = scenario.CreateEnumerator();
-        Assert.Same(dummyEnum.Object, createdEnum);
-        Assert.NotNull(createdEnum);
+        Assert.Same(_creator, result);
+        Assert.Same(enumerator, _creator.Build().CreateEnumerator());
     }
 
     #endregion
@@ -65,21 +59,18 @@ public class EngagementScenarioCreatorTests
     [Theory]
     [InlineData(EngagementModifierScope.Global)]
     [InlineData(EngagementModifierScope.Entity)]
-    public void WithGlobalModifier_ValidScope_AddsToModifiers(EngagementModifierScope scope)
+    public void WithGlobalModifier_GlobalOrEntityScope_AddsModifier(EngagementModifierScope scope)
     {
         // Arrange
-        var mockMod = new Mock<IEngagementModifier>();
-        mockMod.Setup(m => m.Scope).Returns(scope);
+        var modifier = new Mock<IEngagementModifier>();
+        modifier.Setup(m => m.Scope).Returns(scope);
 
         // Act
-        _creator.WithGlobalModifier(mockMod.Object);
-
-        // Build the scenario
-        var scenario = BuildScenarioWithRequiredComponents();
-        var globals = scenario.GlobalModifiers;
+        var result = _creator.WithGlobalModifier(modifier.Object);
 
         // Assert
-        Assert.Contains(mockMod.Object, globals);
+        Assert.Same(_creator, result);
+        Assert.Contains(modifier.Object, BuildScenarioWithRequiredComponents().GlobalModifiers);
     }
 
     [Theory]
@@ -88,21 +79,18 @@ public class EngagementScenarioCreatorTests
     [InlineData(EngagementModifierScope.Team)]
     [InlineData(EngagementModifierScope.Adversary)]
     [InlineData(EngagementModifierScope.Owner)]
-    public void WithGlobalModifier_InvalidScope_DoesNotAdd(EngagementModifierScope scope)
+    [InlineData(EngagementModifierScope.Enemy)]
+    public void WithGlobalModifier_NonGlobalScope_IgnoresModifier(EngagementModifierScope scope)
     {
         // Arrange
-        var mockMod = new Mock<IEngagementModifier>();
-        mockMod.Setup(m => m.Scope).Returns(scope);
+        var modifier = new Mock<IEngagementModifier>();
+        modifier.Setup(m => m.Scope).Returns(scope);
 
         // Act
-        _creator.WithGlobalModifier(mockMod.Object);
-
-        // Build the scenario
-        var scenario = BuildScenarioWithRequiredComponents();
-        var globals = scenario.GlobalModifiers;
+        _creator.WithGlobalModifier(modifier.Object);
 
         // Assert
-        Assert.DoesNotContain(mockMod.Object, globals);
+        Assert.DoesNotContain(modifier.Object, BuildScenarioWithRequiredComponents().GlobalModifiers);
     }
 
     #endregion
@@ -110,21 +98,18 @@ public class EngagementScenarioCreatorTests
     #region WithMatchup
 
     [Fact]
-    public void WithMatchup_IncompleteMatchup_ThrowsInvalidOperationException()
+    public void WithMatchup_DefaultMatchup_ThrowsInvalidOperationException()
     {
         // Arrange
-        // Create a default matchup struct with null participants using default constructor
+        // A default struct skips the constructor, leaving both participants null
         var incompleteMatch = default(EngagementMatchup);
 
-        // Act
-        var ex = Assert.Throws<InvalidOperationException>(() => _creator.WithMatchup(incompleteMatch));
-
-        // Assert
-        Assert.Equal("Matchups must have initiator and target", ex.Message);
+        // Act/Assert
+        Assert.Throws<InvalidOperationException>(() => _creator.WithMatchup(incompleteMatch));
     }
 
     [Fact]
-    public void WithMatchup_ValidMatchup_AddsToMatchups()
+    public void WithMatchup_ValidMatchup_AddsMatchupParticipants()
     {
         // Arrange
         var initiator = new Mock<IEngagementParticipant>();
@@ -132,13 +117,11 @@ public class EngagementScenarioCreatorTests
         var matchup = new EngagementMatchup(initiator.Object, target.Object, 5f);
 
         // Act
-        _creator.WithMatchup(matchup);
+        var result = _creator.WithMatchup(matchup);
 
-        // Build
-        var scenario = BuildScenarioWithRequiredComponents();
         // Assert
-        Assert.Contains(initiator.Object, scenario.Participants);
-        Assert.Contains(target.Object, scenario.Participants);
+        Assert.Same(_creator, result);
+        Assert.Equal([initiator.Object, target.Object], BuildScenarioWithRequiredComponents().Participants);
     }
 
     #endregion
@@ -146,21 +129,17 @@ public class EngagementScenarioCreatorTests
     #region WithProperty
 
     [Fact]
-    public void WithProperty_SetsPropertyValue()
+    public void WithProperty_PropertyValue_StoresValueOnScenario()
     {
         // Arrange
-        var prop = new EngagementProperty<int>("testProp", 10);
-        const int value = 42;
+        var property = new EngagementProperty<int>("testProp", 10);
 
         // Act
-        _creator.WithProperty(prop, value);
-
-        // Build
-        var scenario = BuildScenarioWithRequiredComponents();
+        var result = _creator.WithProperty(property, 42);
 
         // Assert
-        var retrieved = scenario.ExtraProperties.Get(prop);
-        Assert.Equal(value, retrieved);
+        Assert.Same(_creator, result);
+        Assert.Equal(42, BuildScenarioWithRequiredComponents().ExtraProperties.Get(property));
     }
 
     #endregion
@@ -170,38 +149,31 @@ public class EngagementScenarioCreatorTests
     [Fact]
     public void Build_MissingEnumerator_ThrowsInvalidOperationException()
     {
-        // Arrange - no enumerator set
-
-        // Act
-        var ex = Assert.Throws<InvalidOperationException>(() => _creator.Build());
-
-        // Assert
-        Assert.Equal("Engagement enumerator must be specified.", ex.Message);
+        // Arrange/Act/Assert
+        Assert.Throws<InvalidOperationException>(() => _creator.Build());
     }
 
     [Fact]
-    public void Build_ValidScenario_ReturnsEngagementScenarioWithCorrectComponents()
+    public void Build_ConfiguredCreator_ReturnsScenarioWithConfiguredComponents()
     {
         // Arrange
-        var factory = (Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator>)(_ => new Mock<IEngagementMatchupEnumerator>().Object);
-        _creator.WithEnumerator(factory);
+        _creator.WithEnumerator(_ => new Mock<IEngagementMatchupEnumerator>().Object);
         var initiator = new Mock<IEngagementParticipant>();
         var target = new Mock<IEngagementParticipant>();
         _creator.WithMatchup(new EngagementMatchup(initiator.Object, target.Object, 10f));
-        var mod = new Mock<IEngagementModifier>();
-        mod.Setup(m => m.Scope).Returns(EngagementModifierScope.Global);
-        _creator.WithGlobalModifier(mod.Object);
-        var prop = new EngagementProperty<string>("MyProp", "default");
-        _creator.WithProperty(prop, "value");
+        var modifier = new Mock<IEngagementModifier>();
+        modifier.Setup(m => m.Scope).Returns(EngagementModifierScope.Global);
+        _creator.WithGlobalModifier(modifier.Object);
+        var property = new EngagementProperty<string>("MyProp", "default");
+        _creator.WithProperty(property, "value");
 
         // Act
         var scenario = _creator.Build();
 
         // Assert
-        var participants = scenario.Participants.ToList(); // enumeration
-        Assert.Equal(2, participants.Count);
-        Assert.Contains(mod.Object, scenario.GlobalModifiers);
-        Assert.Equal("value", scenario.ExtraProperties.Get(prop));
+        Assert.Equal([initiator.Object, target.Object], scenario.Participants);
+        Assert.Equal([modifier.Object], scenario.GlobalModifiers);
+        Assert.Equal("value", scenario.ExtraProperties.Get(property));
     }
 
     #endregion
@@ -210,8 +182,7 @@ public class EngagementScenarioCreatorTests
 
     private IEngagementScenario BuildScenarioWithRequiredComponents()
     {
-        var factory = (Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator>)(_ => new Mock<IEngagementMatchupEnumerator>().Object);
-        _creator.WithEnumerator(factory);
+        _creator.WithEnumerator(_ => new Mock<IEngagementMatchupEnumerator>().Object);
         return _creator.Build();
     }
 

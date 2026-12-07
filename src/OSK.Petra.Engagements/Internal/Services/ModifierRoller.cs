@@ -1,6 +1,7 @@
 ﻿using OSK.Petra.Engagements.Models;
 using OSK.Petra.Probabilities;
 using System;
+using System.Linq.Expressions;
 
 namespace OSK.Petra.Engagements.Internal.Services;
 
@@ -87,8 +88,12 @@ internal class ModifierRoller : IModifierRoller
             return ModifierRollResult.InvalidRoll;
         }
 
-        // An active persistent effect never rolls, counts nothing, and ignores caps and conditions.
-        // It stays in force even if the probabilityProvider is exhausted.
+        // Roll once per window
+        if (_activated is bool cached)
+        {
+            return cached ? ModifierRollResult.Active : ModifierRollResult.Failed;
+        }
+
         if (_persisting)
         {
             return ModifierRollResult.Active;
@@ -97,12 +102,6 @@ internal class ModifierRoller : IModifierRoller
         if (!ConditionMet(phase, condition))
         {
             return ModifierRollResult.InvalidRoll;
-        }
-
-        // Roll once per window
-        if (_persisting && _activated is bool cached)
-        {
-            return cached ? ModifierRollResult.Active : ModifierRollResult.Failed;
         }
 
         // Exhausted: no RNG draw, no attempt recorded
@@ -121,17 +120,17 @@ internal class ModifierRoller : IModifierRoller
         _activated = success;
         RollAttempts++;
 
+        if (Modifier.Persistence is not EngagementModifierPersistence.None)
+        {
+            _persisting = true;
+        }
+
         if (!success)
         {
             return ModifierRollResult.Failed;
         }
 
         RollsSucceeded++;
-        if (Modifier.Persistence is not EngagementModifierPersistence.None)
-        {
-            _persisting = true;
-        }
-
         return ModifierRollResult.Activated;
     }
 

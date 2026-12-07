@@ -1,8 +1,4 @@
 using OSK.Petra.Engagements.Models;
-using OSK.Petra.Engagements.Ports;
-using OSK.Petra.Probabilities.Ports;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace OSK.Petra.Engagements.UnitTests._Helpers;
 

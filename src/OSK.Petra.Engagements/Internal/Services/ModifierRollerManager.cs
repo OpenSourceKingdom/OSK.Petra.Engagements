@@ -1,9 +1,8 @@
-﻿using OSK.Petra.Engagements.Internal.Services;
-using OSK.Petra.Engagements.Models;
+﻿using OSK.Petra.Engagements.Models;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace OSK.Petra.Engagements.Internal;
+namespace OSK.Petra.Engagements.Internal.Services;
 
 internal class ModifierRollerManager
 {

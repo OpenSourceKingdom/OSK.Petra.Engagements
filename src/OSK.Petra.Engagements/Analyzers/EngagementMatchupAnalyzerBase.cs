@@ -12,6 +12,8 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
 {
     #region Variables
 
+    private static readonly EngagementComposition ScenarioModifierComposition = new DamageSourceComposition();
+
     private Tuple<EngagementParticipantSnapshot, EngagementParticipantSnapshot>? _counterStrikeMatchup;
     private int _counterStrikeChainCount = 0;
 
@@ -27,8 +29,8 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
         }
 
         var validation = ValidateMatchup(context);
-
-        var appliedModifiers = new Dictionary<EngagementComposition?, List<AppliedEngagementModifier>>();
+        _counterStrikeChainCount = 0;
+        var appliedModifiers = new Dictionary<EngagementComposition, List<AppliedEngagementModifier>>();
 
         return new()
         {
@@ -38,14 +40,17 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
             StrikeAssessments = validation.IsValid
                 ? [.. ProcessStrikes(context, appliedModifiers, context.Initiator, context.Target)]
                 : [],
-            ModifiersAppliedToInitiator = appliedModifiers.TryGetValue(context.Initiator.Composition, out var initiatorModifiers) ? initiatorModifiers : [],
-            ModifiersAppliedToTarget = appliedModifiers.TryGetValue(context.Target.Composition, out var targetModifiers) ? targetModifiers : [],
+            ModifiersAppliedToInitiator = [..GetEffectiveAppliedModifiers(appliedModifiers, context.Initiator.Composition)],
+            ModifiersAppliedToTarget = [..GetEffectiveAppliedModifiers(appliedModifiers, context.Target.Composition)],
         };
     }
 
     #endregion
 
     #region Helpers
+
+    protected abstract StrikeAssessment ProcessStrike(IEngagementMatchupContext context, Dictionary<EngagementComposition, List<AppliedEngagementModifier>> appliedModifiers, 
+        EngagementParticipantSnapshot initiator, DamageSourceSnapshot source, EngagementParticipantSnapshot target);
 
     protected void AttemptCounterStrike(IEngagementMatchupContext context, EngagementParticipantSnapshot counterInitiator, EngagementParticipantSnapshot target)
     {
@@ -73,14 +78,11 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
         }
     }
 
-    protected abstract StrikeAssessment ProcessStrike(IEngagementMatchupContext context, Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> appliedModifiers, 
-        EngagementParticipantSnapshot initiator, DamageSourceSnapshot source, EngagementParticipantSnapshot target);
-
-    protected virtual Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> ProcessModifiers(IEngagementMatchupContext context, EngagementParticipantSnapshot initiator,
+    protected virtual Dictionary<EngagementComposition, List<AppliedEngagementModifier>> ProcessModifiers(IEngagementMatchupContext context, EngagementParticipantSnapshot initiator,
         EngagementParticipantSnapshot target, EngagementPhase phase, DamageSourceComposition? damageSource = null, EngagementModifierRollCondition? condition = null)
     {
-        var appliedModifiers = new Dictionary<EngagementComposition?, List<AppliedEngagementModifier>>();
-        void RollModifiers(EngagementComposition? entity, IEnumerable<IModifierRoller> rollers)
+        var appliedModifiers = new Dictionary<EngagementComposition, List<AppliedEngagementModifier>>();
+        void RollModifiers(EngagementComposition entity, IEnumerable<IModifierRoller> rollers)
         {
             foreach (var modifierRoller in rollers.Where(roller => roller.CanRoll))
             {
@@ -106,8 +108,8 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
             }
         }
 
-        RollModifiers(null, context.ModifierDetails.ScenarioModifiers);
-        RollModifiers(null, context.ModifierDetails.MatchupModifiers);
+        RollModifiers(ScenarioModifierComposition, context.ModifierDetails.ScenarioModifiers);
+        RollModifiers(ScenarioModifierComposition, context.ModifierDetails.MatchupModifiers);
 
         var initiatorLookup = context.ModifierDetails.GetParticipantModifierLookup(initiator.Participant);
         if (initiatorLookup.TryGetValue(initiator.Composition, out var initiatorModifiers))
@@ -132,8 +134,7 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
         return appliedModifiers;
     }
 
-    protected virtual IEnumerable<StrikeAssessment> ProcessStrikes(IEngagementMatchupContext context, Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> matchupModifiers,
-        EngagementParticipantSnapshot initiator, EngagementParticipantSnapshot target)
+    protected virtual IEnumerable<StrikeAssessment> ProcessStrikes(IEngagementMatchupContext context, Dictionary<EngagementComposition, List<AppliedEngagementModifier>> matchupModifiers, EngagementParticipantSnapshot initiator, EngagementParticipantSnapshot target)
     {
         matchupModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Start));
 
@@ -149,7 +150,7 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
             {
                 context.BeginStrike();
 
-                var strikeModifiers = new Dictionary<EngagementComposition?, List<AppliedEngagementModifier>>();
+                var strikeModifiers = new Dictionary<EngagementComposition, List<AppliedEngagementModifier>>();
 
                 var pre = ProcessModifiers(context, initiator, target, EngagementPhase.PreStrike, damageSource.Composition);
                 strikeModifiers.Merge(pre);
@@ -231,6 +232,14 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
 
     protected bool IsFriendlyFire(IEngagementParticipant initiator, IEngagementParticipant target)
         => initiator.OwnerId == target.OwnerId || (initiator.TeamId is { } teamId && target.TeamId == teamId);
+
+    protected IEnumerable<AppliedEngagementModifier> GetEffectiveAppliedModifiers(Dictionary<EngagementComposition, List<AppliedEngagementModifier>> appliedModifiers, EngagementComposition entity)
+    {
+        var entityModifiers = appliedModifiers.TryGetValue(entity, out var modifiers) ? modifiers : [];
+        var scenarioModifiers = appliedModifiers.TryGetValue(ScenarioModifierComposition, out var scenario) ? scenario : [];
+
+        return entityModifiers.Concat(scenarioModifiers);
+    }
 
     #endregion
 }

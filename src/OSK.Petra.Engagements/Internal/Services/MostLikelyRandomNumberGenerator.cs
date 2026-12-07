@@ -2,7 +2,7 @@
 using OSK.Petra.Probabilities.Ports;
 using System;
 
-namespace OSK.Petra.Engagements.Internal;
+namespace OSK.Petra.Engagements.Internal.Services;
 
 internal class MostLikelyRandomNumberGenerator : IRandomNumberGenerator
 {

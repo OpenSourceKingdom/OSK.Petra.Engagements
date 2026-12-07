@@ -13,7 +13,7 @@ public class StandardMatchupAnalyzer(IDamageEvaluator damageEvaluator)
     #region EngagementMatchupAnalyzerBase Overrides
 
     protected override StrikeAssessment ProcessStrike(IEngagementMatchupContext context, 
-        Dictionary<EngagementComposition?, List<AppliedEngagementModifier>> appliedModifiers, EngagementParticipantSnapshot initiator, DamageSourceSnapshot source,
+        Dictionary<EngagementComposition, List<AppliedEngagementModifier>> appliedModifiers, EngagementParticipantSnapshot initiator, DamageSourceSnapshot source,
         EngagementParticipantSnapshot target)
     {
         var baseDamage = context.ProbabilityRoller.Roll(source.Composition.DamageRange);
@@ -80,7 +80,7 @@ public class StandardMatchupAnalyzer(IDamageEvaluator damageEvaluator)
                 AppliedProtection = m.Mitigation.AppliedProtection,
                 AppliedModifiers = appliedModifiers.TryGetValue(m.Snapshot.Composition, out var mitigatorModifiers) ? mitigatorModifiers : []
             })],
-            TrueDamage = baseDamage,
+            TrueDamage = trueDamage,
             Classification = ClassifyStrike(trueDamage, baseDamage)
         };
     }
