@@ -71,7 +71,7 @@ public class EngagementScenarioCreatorExtensionsTests
         Assert.Same(_mockInitiator.Object, matchup.Initiator);
         Assert.Same(_mockTarget.Object, matchup.Target);
         Assert.Equal(5f, matchup.Distance);
-        Assert.Null(matchup.AnalyerType);
+        Assert.Null(matchup.AnalyzerType);
     }
 
     #endregion
@@ -103,7 +103,7 @@ public class EngagementScenarioCreatorExtensionsTests
         var matchup = Assert.Single(_capturedMatchups);
         Assert.Same(_mockInitiator.Object, matchup.Initiator);
         Assert.Same(_mockTarget.Object, matchup.Target);
-        Assert.Equal(typeof(TestAnalyzer), matchup.AnalyerType);
+        Assert.Equal(typeof(TestAnalyzer), matchup.AnalyzerType);
     }
 
     #endregion
@@ -160,7 +160,7 @@ public class EngagementScenarioCreatorExtensionsTests
         Assert.Same(_mockInitiator.Object, _capturedMatchups[0].Initiator);
         Assert.Same(_mockTarget.Object, _capturedMatchups[1].Initiator);
         Assert.All(_capturedMatchups, matchup => Assert.Equal(5f, matchup.Distance));
-        Assert.All(_capturedMatchups, matchup => Assert.Null(matchup.AnalyerType));
+        Assert.All(_capturedMatchups, matchup => Assert.Null(matchup.AnalyzerType));
     }
 
     #endregion
@@ -193,29 +193,29 @@ public class EngagementScenarioCreatorExtensionsTests
         // Assert
         var matchup = Assert.Single(_capturedMatchups);
         Assert.Same(_mockInitiator.Object, matchup.Initiator);
-        Assert.Equal(typeof(TestAnalyzer), matchup.AnalyerType);
+        Assert.Equal(typeof(TestAnalyzer), matchup.AnalyzerType);
     }
 
     #endregion
 
-    #region WithGlobalModiifers
+    #region WithGlobalModifiers
 
     [Fact]
-    public void WithGlobalModiifers_NullModifiers_ThrowsArgumentNullException()
+    public void WithGlobalModifiers_NullModifiers_ThrowsArgumentNullException()
     {
         // Arrange/Act/Assert
-        Assert.Throws<ArgumentNullException>(() => _mockCreator.Object.WithGlobalModiifers(null!));
+        Assert.Throws<ArgumentNullException>(() => _mockCreator.Object.WithGlobalModifiers(null!));
     }
 
     [Fact]
-    public void WithGlobalModiifers_Modifiers_AddsEachModifier()
+    public void WithGlobalModifiers_Modifiers_AddsEachModifier()
     {
         // Arrange
         var first = new Mock<IEngagementModifier>().Object;
         var second = new Mock<IEngagementModifier>().Object;
 
         // Act
-        var result = _mockCreator.Object.WithGlobalModiifers([first, second]);
+        var result = _mockCreator.Object.WithGlobalModifiers([first, second]);
 
         // Assert
         Assert.Same(_mockCreator.Object, result);
@@ -255,7 +255,7 @@ public class EngagementScenarioCreatorExtensionsTests
         Assert.Equal([_mockSource.Object], matchup.Initiator.GetComposition().DamageSources);
         Assert.Equal([_mockMitigator.Object], matchup.Target.GetComposition().DamageMitigators);
         Assert.Equal(expectedDistance, matchup.Distance);
-        Assert.Equal(expectedAnalyzer, matchup.AnalyerType);
+        Assert.Equal(expectedAnalyzer, matchup.AnalyzerType);
     }
 
     #endregion

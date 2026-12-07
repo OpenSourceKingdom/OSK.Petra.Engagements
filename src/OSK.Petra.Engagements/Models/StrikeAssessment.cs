@@ -2,32 +2,38 @@
 
 namespace OSK.Petra.Engagements.Models;
 
+/// <summary>
+/// The result of one strike from one damage source.
+/// </summary>
 public class StrikeAssessment
 {
     /// <summary>
-    /// The entity performing the strike in the assessment
+    /// The participant that struck. During a counter strike, this is the matchup's target.
     /// </summary>
     public required IEngagementParticipant Striker { get; init; }
 
     /// <summary>
-    /// The entity receiving damage in the assessment
+    /// The participant that was struck.
     /// </summary>
     public required IEngagementParticipant Target { get; init; }
 
+    /// <summary>
+    /// The damage the strike brought, before mitigation.
+    /// </summary>
     public required StrikeImpact Impact { get; init; }
 
     /// <summary>
-    /// The mitigators that were utilized
+    /// How each of the target's mitigators reduced the damage, in the order they were applied.
     /// </summary>
     public IReadOnlyCollection<StrikeMitigation> Mitigations { get; init; } = [];
 
     /// <summary>
-    /// The classification type of the damage vs protection
+    /// How much of the base damage got through. See <see cref="StrikeClassification"/>.
     /// </summary>
     public StrikeClassification Classification { get; init; }
 
     /// <summary>
-    /// The total amount of damage fully dealt to a target
+    /// The damage the target actually took, after the critical multiplier and all mitigation.
     /// </summary>
     public float TrueDamage { get; init; }
 }

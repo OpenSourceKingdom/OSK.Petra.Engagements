@@ -7,11 +7,34 @@ using System.Linq;
 
 namespace OSK.Petra.Engagements.Analyzers.Standard;
 
+/// <summary>
+/// The default analyzer. Each strike rolls damage, may land a critical, and is then reduced by each of the target's mitigators in turn.
+/// </summary>
+/// <remarks>
+/// <para>For each strike:</para>
+/// <list type="number">
+/// <item>Base damage is rolled from <see cref="DamageSourceComposition.DamageRange"/>.</item>
+/// <item>
+/// A critical is rolled against <see cref="DamageSourceComposition.CriticalChance"/>. On success, the damage is multiplied by a roll
+/// from <see cref="DamageSourceComposition.CriticalMultiplier"/>.
+/// </item>
+/// <item>
+/// For each mitigator, in order, the remaining damage is multiplied by the <see cref="IDamageEvaluator"/> effectiveness, and then a protection
+/// roll from <see cref="MitigatorComposition.ProtectionRange"/> is subtracted. Damage never goes below 0.
+/// </item>
+/// <item>
+/// <see cref="EngagementPhase.Strike"/> modifiers roll for <see cref="EngagementModifierRollCondition.OnStrike"/>, then for each other condition that happened.
+/// </item>
+/// <item>The target may counter strike.</item>
+/// </list>
+/// </remarks>
+/// <param name="damageEvaluator">Decides how effective each damage source is against each mitigator. Consumers must register one.</param>
 public class StandardMatchupAnalyzer(IDamageEvaluator damageEvaluator)
     : EngagementMatchupAnalyzerBase
 {
     #region EngagementMatchupAnalyzerBase Overrides
 
+    /// <inheritdoc/>
     protected override StrikeAssessment ProcessStrike(IEngagementMatchupContext context, 
         Dictionary<EngagementComposition, List<AppliedEngagementModifier>> appliedModifiers, EngagementParticipantSnapshot initiator, DamageSourceSnapshot source,
         EngagementParticipantSnapshot target)
@@ -21,6 +44,7 @@ public class StandardMatchupAnalyzer(IDamageEvaluator damageEvaluator)
         var damageMultiplier = isCritical ? context.ProbabilityRoller.Roll(source.Composition.CriticalMultiplier) : 1;
 
         var trueDamage = baseDamage * damageMultiplier;
+        var damageBeforeMitigation = trueDamage;
 
         var mitigations = new List<(DamageMitigatorSnapshot Snapshot, StrikeMitigation Mitigation)>();
 
@@ -46,7 +70,7 @@ public class StandardMatchupAnalyzer(IDamageEvaluator damageEvaluator)
         }
 
         appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source.Composition, EngagementModifierRollCondition.OnStrike));
-        if (baseDamage != trueDamage)
+        if (trueDamage < damageBeforeMitigation)
         {
             appliedModifiers.Merge(ProcessModifiers(context, initiator, target, EngagementPhase.Strike, source.Composition, EngagementModifierRollCondition.OnDamageMitigated));
         }

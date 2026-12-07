@@ -4,6 +4,14 @@ using System.Linq;
 
 namespace OSK.Petra.Engagements.Internal.Services;
 
+/// <summary>
+/// Creates one <see cref="ModifierRoller"/> per modifier and holder for a sample, and works out which rollers apply to each matchup.
+/// </summary>
+/// <remarks>
+/// Rollers are stored by where their scope makes them reachable: scenario-wide, by holder composition, by owner, by team, or by the
+/// holder's team for <see cref="EngagementModifierScope.Enemy"/> modifiers. <see cref="GetMatchupModifierDetails"/> then gathers the
+/// rollers that reach each side of a matchup.
+/// </remarks>
 internal class ModifierRollerManager
 {
     #region Variables
@@ -49,14 +57,14 @@ internal class ModifierRollerManager
         var adversaryModifierDetails = GetParticipantMatchupModifiers(adversary, participant);
 
         var uniqueMatchupModifiers = participantModifierDetails.MatchupModifiers.Concat(adversaryModifierDetails.MatchupModifiers)
-                                                                                .GroupBy(modiifer => modiifer.Entity)
+                                                                                .GroupBy(modifier => modifier.Entity)
                                                                                 .SelectMany(group => group.Key is null ? group.ToArray() : [group.First()])
                                                                                 .ToArray();
 
         return new(_scenarioModifiers, uniqueMatchupModifiers, new Dictionary<IEngagementParticipant, IReadOnlyDictionary<EngagementComposition, IReadOnlyCollection<IModifierRoller>>>()
         {
-            { participant, participantModifierDetails.EntityModiiferLookup },
-            { adversary, adversaryModifierDetails.EntityModiiferLookup }
+            { participant, participantModifierDetails.EntityModifierLookup },
+            { adversary, adversaryModifierDetails.EntityModifierLookup }
         });
     }
 
@@ -64,13 +72,13 @@ internal class ModifierRollerManager
 
     #region Helpers
 
-    private (IReadOnlyDictionary<EngagementComposition, IReadOnlyCollection<IModifierRoller>> EntityModiiferLookup, IEnumerable<IModifierRoller> MatchupModifiers) GetParticipantMatchupModifiers(IEngagementParticipant participant, IEngagementParticipant adversary)
+    private (IReadOnlyDictionary<EngagementComposition, IReadOnlyCollection<IModifierRoller>> EntityModifierLookup, IEnumerable<IModifierRoller> MatchupModifiers) GetParticipantMatchupModifiers(IEngagementParticipant participant, IEngagementParticipant adversary)
     {
         var participantSnapshot = _context.GetParticipantSnapshot(participant);
         var adversarySnapshot = _context.GetParticipantSnapshot(adversary);
 
         var ownerModifiers = _ownerModifiers.TryGetValue(participant.OwnerId, out var o) ? o : [];
-        var allyModiifers = _teamModifiers.TryGetValue(GetTeamId(participant), out var a) ? a : [];
+        var allyModifiers = _teamModifiers.TryGetValue(GetTeamId(participant), out var a) ? a : [];
 
         var allParticipantModifiers = _compositionModifiers.TryGetValue(participantSnapshot.Composition, out var p) ? p : [];
         var allAdversaryModifiers = _compositionModifiers.TryGetValue(adversarySnapshot.Composition, out var am) ? am : [];
@@ -84,7 +92,7 @@ internal class ModifierRollerManager
 
         Dictionary<EngagementComposition, List<IModifierRoller>> compositionModifierLookup = new()
         {
-            { participantSnapshot.Composition, [.. participantModifiers.Concat(ownerModifiers).Concat(allyModiifers).Concat(adversaryParticipantModifiers).Concat(enemyModifiers) ] }
+            { participantSnapshot.Composition, [.. participantModifiers.Concat(ownerModifiers).Concat(allyModifiers).Concat(adversaryParticipantModifiers).Concat(enemyModifiers) ] }
         };
 
         IEnumerable<EngagementComposition> compositions = participantSnapshot.DamageSourceSnapshots

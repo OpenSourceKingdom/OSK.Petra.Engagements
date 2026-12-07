@@ -1,32 +1,35 @@
 ﻿namespace OSK.Petra.Engagements.Models;
 
 /// <summary>
-/// Defines the conditions that causes a <see cref="IModifierRoller"/> to attempt a roll check
+/// The event that must happen for a modifier to roll.
 /// </summary>
+/// <remarks>
+/// Every value except <see cref="Always"/> is only checked during <see cref="EngagementPhase.Strike"/>. In other phases, only <see cref="Always"/> modifiers roll.
+/// </remarks>
 public enum EngagementModifierRollCondition
 {
     /// <summary>
-    /// Always attempts to roll
+    /// Rolls whenever its phase is processed, with no event needed.
     /// </summary>
     Always,
 
     /// <summary>
-    /// Attempts to roll on a strike
+    /// Rolls on every strike.
     /// </summary>
     OnStrike,
 
     /// <summary>
-    /// Rolls when any damage is mitigated
+    /// Rolls when mitigation reduced the strike's damage.
     /// </summary>
     OnDamageMitigated,
 
     /// <summary>
-    /// Rolls when damage surpasses mitigation and is incurred
+    /// Rolls when some damage got through mitigation.
     /// </summary>
     OnDamageIncurred,
 
     /// <summary>
-    /// Rolls when the strike is a critical impact
+    /// Rolls when the strike is critical.
     /// </summary>
     OnCritical
 }

@@ -207,9 +207,9 @@ internal class EngagementSystem(IOptions<EngagementSystemOptions> options, IServ
 
             while (enumerator.TryGetNextMatchup(engagementContext, out var matchup))
             {
-                var analyzer = matchup.Value.AnalyerType is null
+                var analyzer = matchup.Value.AnalyzerType is null
                     ? scenarioAnalyzer
-                    : (IEngagementMatchupAnalyzer)ActivatorUtilities.CreateInstance(services, matchup.Value.AnalyerType);
+                    : (IEngagementMatchupAnalyzer)ActivatorUtilities.CreateInstance(services, matchup.Value.AnalyzerType);
 
                 var matchupModifierDetails = modifierHandler.GetMatchupModifierDetails(matchup.Value.Initiator, matchup.Value.Target);
                 var matchupContext = new EngagementMatchupContext(scenario, engagementContext.GetParticipantSnapshot(matchup.Value.Initiator), 

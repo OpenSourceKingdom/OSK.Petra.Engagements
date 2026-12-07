@@ -52,7 +52,7 @@ public class EngagementMatchupTests
 
         // Assert
         Assert.Equal(expected, matchup.Distance);
-        Assert.Null(matchup.AnalyerType);
+        Assert.Null(matchup.AnalyzerType);
     }
 
     #endregion
@@ -69,11 +69,11 @@ public class EngagementMatchupTests
         var result = matchup.WithAnalyzer<TestAnalyzer>();
 
         // Assert
-        Assert.Equal(typeof(TestAnalyzer), result.AnalyerType);
+        Assert.Equal(typeof(TestAnalyzer), result.AnalyzerType);
         Assert.Same(_initiator, result.Initiator);
         Assert.Same(_target, result.Target);
         Assert.Equal(4f, result.Distance);
-        Assert.Null(matchup.AnalyerType);
+        Assert.Null(matchup.AnalyzerType);
     }
 
     #endregion

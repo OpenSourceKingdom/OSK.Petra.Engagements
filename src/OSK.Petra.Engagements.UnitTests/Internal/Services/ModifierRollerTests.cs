@@ -514,6 +514,7 @@ public class ModifierRollerTests
         _specification.Chance = null;
 
         _roller.Roll(EngagementPhase.Strike, null);
+        _roller.BeginStrike(); // clears the strike window so only persistence can keep it active
 
         // Act
         var result = _roller.Roll(EngagementPhase.Strike, null);
@@ -576,6 +577,52 @@ public class ModifierRollerTests
         Assert.Equal(ModifierRollResult.Activated, result);
         Assert.Equal(2, _roller.RollAttempts);
         Assert.Equal(2, _roller.RollsSucceeded);
+    }
+
+    [Fact]
+    public void Roll_FailedRollWithPersistenceInNewWindow_RollsAgain()
+    {
+        // Arrange
+        SetupModifier(EngagementPhase.Strike, ModifierRollFrequency.Strike, EngagementModifierPersistence.Matchup);
+        _specification.Chance = 0.5f;
+
+        _mockRoller.SetupSequence(r => r.Roll(0d, 1d))
+            .Returns(0.7d)
+            .Returns(0.3d);
+
+        _roller.Roll(EngagementPhase.Strike, null);
+        _roller.BeginStrike();
+
+        // Act
+        var result = _roller.Roll(EngagementPhase.Strike, null);
+
+        // Assert
+        Assert.Equal(ModifierRollResult.Activated, result);
+        Assert.Equal(2, _roller.RollAttempts);
+        Assert.Equal(1, _roller.RollsSucceeded);
+    }
+
+    [Theory]
+    [InlineData(EngagementModifierPersistence.None)]
+    [InlineData(EngagementModifierPersistence.Matchup)]
+    [InlineData(EngagementModifierPersistence.Engagement)]
+    public void Roll_UsageCapReachedAfterFailedRoll_ReturnsFailedWithoutAttempt(EngagementModifierPersistence persistence)
+    {
+        // Arrange
+        SetupModifier(EngagementPhase.Start, ModifierRollFrequency.Strike, persistence);
+        _specification.Chance = 0f;
+        _specification.MaxUsageCount = 1;
+
+        _roller.Roll(EngagementPhase.Start, null);
+        _roller.BeginStrike();
+
+        // Act
+        var result = _roller.Roll(EngagementPhase.Start, null);
+
+        // Assert
+        Assert.Equal(ModifierRollResult.Failed, result);
+        Assert.Equal(1, _roller.RollAttempts);
+        Assert.Equal(0, _roller.RollsSucceeded);
     }
 
     [Fact]

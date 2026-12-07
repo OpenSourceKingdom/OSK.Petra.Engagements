@@ -154,26 +154,24 @@ public class EngagementScenarioCreatorTests
     }
 
     [Fact]
-    public void Build_ConfiguredCreator_ReturnsScenarioWithConfiguredComponents()
+    public void Build_ConfiguredCreator_PassesMatchupsToEnumeratorFactory()
     {
         // Arrange
-        _creator.WithEnumerator(_ => new Mock<IEngagementMatchupEnumerator>().Object);
-        var initiator = new Mock<IEngagementParticipant>();
-        var target = new Mock<IEngagementParticipant>();
-        _creator.WithMatchup(new EngagementMatchup(initiator.Object, target.Object, 10f));
-        var modifier = new Mock<IEngagementModifier>();
-        modifier.Setup(m => m.Scope).Returns(EngagementModifierScope.Global);
-        _creator.WithGlobalModifier(modifier.Object);
-        var property = new EngagementProperty<string>("MyProp", "default");
-        _creator.WithProperty(property, "value");
+        var factoryInputs = new List<EngagementMatchup>();
+        _creator.WithEnumerator(matchups =>
+        {
+            factoryInputs.AddRange(matchups);
+            return new Mock<IEngagementMatchupEnumerator>().Object;
+        });
+        var first = new EngagementMatchup(new Mock<IEngagementParticipant>().Object, new Mock<IEngagementParticipant>().Object, 1f);
+        var second = new EngagementMatchup(new Mock<IEngagementParticipant>().Object, new Mock<IEngagementParticipant>().Object, 2f);
+        _creator.WithMatchup(first).WithMatchup(second);
 
         // Act
-        var scenario = _creator.Build();
+        _creator.Build().CreateEnumerator();
 
         // Assert
-        Assert.Equal([initiator.Object, target.Object], scenario.Participants);
-        Assert.Equal([modifier.Object], scenario.GlobalModifiers);
-        Assert.Equal("value", scenario.ExtraProperties.Get(property));
+        Assert.Equal([first, second], factoryInputs);
     }
 
     #endregion

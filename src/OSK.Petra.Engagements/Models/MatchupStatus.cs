@@ -1,29 +1,32 @@
 ﻿namespace OSK.Petra.Engagements.Models;
 
+/// <summary>
+/// Whether a matchup could be resolved, and if not, why.
+/// </summary>
 public enum MatchupStatus
 {
     /// <summary>
-    /// Valid normally. Strikes and damage values are populated.
+    /// The matchup was resolved. Strikes and damage values are filled in.
     /// </summary>
     Valid,
 
     /// <summary>
-    /// Not resolved: the matchup was malformed (null participant, missing source).
+    /// Not resolved: the matchup was malformed, for example the initiator has no damage sources.
     /// </summary>
     InvalidMatchup,
 
     /// <summary>
-    /// Not resolved: a rule forbade it (friendly fire, same-side).
+    /// Not resolved: a rule forbade it, such as friendly fire. See <see cref="FriendlyFireMode"/>.
     /// </summary>
     Prohibited,
 
     /// <summary>
-    /// Not resolved: the target was beyond the source's effective range.
+    /// Not resolved: none of the initiator's damage sources can strike at the matchup distance, whether it's too far or too close.
     /// </summary>
     OutOfRange,
 
     /// <summary>
-    /// Not resolved: a runner or modifier cancelled it.
+    /// Not resolved: something cancelled it. The built-in analyzers never return this, so it's available for custom analyzers.
     /// </summary>
     Cancelled
 }

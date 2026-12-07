@@ -39,15 +39,15 @@ public class MatchupModifierDetailsTests
 
     #endregion
 
-    #region AllModiifers
+    #region AllModifiers
 
     [Fact]
-    public void AllModiifers_ModifiersInEveryScope_ReturnsAllModifiers()
+    public void AllModifiers_ModifiersInEveryScope_ReturnsAllModifiers()
     {
         // Arrange
 
         // Act
-        var result = _details.AllModiifers().ToArray();
+        var result = _details.AllModifiers().ToArray();
 
         // Assert
         Assert.Equal([_scenarioRoller, _matchupRoller, _participantRoller], result);

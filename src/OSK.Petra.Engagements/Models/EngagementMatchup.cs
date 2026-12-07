@@ -3,22 +3,47 @@ using System;
 
 namespace OSK.Petra.Engagements.Models;
 
+/// <summary>
+/// One initiator attacking one target at a given distance.
+/// </summary>
+/// <remarks>
+/// A <see langword="default"/> instance has no participants and is rejected by <see cref="IEngagementScenarioCreator.WithMatchup(EngagementMatchup)"/>.
+/// </remarks>
 public readonly struct EngagementMatchup
 {
     #region Variables
 
+    /// <summary>
+    /// The participant that strikes first.
+    /// </summary>
     public IEngagementParticipant Initiator { get; }
 
+    /// <summary>
+    /// The participant that is struck first.
+    /// </summary>
     public IEngagementParticipant Target { get; }
 
+    /// <summary>
+    /// The distance between the participants, never negative. A damage source can only strike if its <see cref="DamageSourceComposition.StrikeRange"/> contains this distance.
+    /// </summary>
     public float Distance { get; }
 
-    public Type? AnalyerType { get; }
+    /// <summary>
+    /// The analyzer that assesses this matchup, or <see langword="null"/> to use the scenario or system default.
+    /// </summary>
+    public Type? AnalyzerType { get; }
 
     #endregion
 
     #region Constructors
 
+    /// <summary>
+    /// Creates a matchup that uses the default analyzer.
+    /// </summary>
+    /// <param name="initiator">The participant that strikes first.</param>
+    /// <param name="target">The participant that is struck first.</param>
+    /// <param name="distance">The distance between the participants. Negative values are treated as 0.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="initiator"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
     public EngagementMatchup(IEngagementParticipant initiator, IEngagementParticipant target, float distance)
         : this(initiator, target, distance, null)
     {
@@ -29,13 +54,19 @@ public readonly struct EngagementMatchup
         Initiator = initiator ?? throw new ArgumentNullException(nameof(initiator));
         Target = target ?? throw new ArgumentNullException(nameof(target));
         Distance = distance < 0 ? 0 : distance;
-        AnalyerType = analyzerType;
+        AnalyzerType = analyzerType;
     }
 
     #endregion
 
     #region Api
 
+    /// <summary>
+    /// Returns a copy of this matchup that is assessed by <typeparamref name="TAnalyzer"/>.
+    /// </summary>
+    /// <remarks>The analyzer is created through the service provider, so its dependencies must be registered.</remarks>
+    /// <typeparam name="TAnalyzer">The analyzer to use, overriding the scenario and system defaults.</typeparam>
+    /// <returns>The copy. This instance is unchanged.</returns>
     public EngagementMatchup WithAnalyzer<TAnalyzer>()
         where TAnalyzer : IEngagementMatchupAnalyzer
         => new(Initiator, Target, Distance, typeof(TAnalyzer));

@@ -5,6 +5,9 @@ using System.Linq.Expressions;
 
 namespace OSK.Petra.Engagements.Internal.Services;
 
+/// <summary>
+/// The default <see cref="IModifierRoller"/>. Caches one roll per <see cref="IEngagementModifier.RollFrequency"/> window and tracks persistence.
+/// </summary>
 internal class ModifierRoller : IModifierRoller
 {
     #region Variables
@@ -22,6 +25,11 @@ internal class ModifierRoller : IModifierRoller
     /// A successful activation is still in force (length is Modifier.Persistence)
     /// </summary>
     private bool _persisting;
+
+    /// <summary>
+    /// Result of the most recent roll, kept across windows so a failed final attempt still reports as failed once the usage cap is reached
+    /// </summary>
+    private bool? _lastRollSucceeded;
 
     #endregion
 
@@ -107,7 +115,9 @@ internal class ModifierRoller : IModifierRoller
         // Exhausted: no RNG draw, no attempt recorded
         if (IsExhausted)
         {
-            return ModifierRollResult.Exhausted;
+            return _lastRollSucceeded is false
+                ? ModifierRollResult.Failed
+                : ModifierRollResult.Exhausted;
         }
 
         var success = EffectiveChance switch
@@ -118,16 +128,17 @@ internal class ModifierRoller : IModifierRoller
         };
 
         _activated = success;
+        _lastRollSucceeded = success;
         RollAttempts++;
-
-        if (Modifier.Persistence is not EngagementModifierPersistence.None)
-        {
-            _persisting = true;
-        }
 
         if (!success)
         {
             return ModifierRollResult.Failed;
+        }
+
+        if (Modifier.Persistence is not EngagementModifierPersistence.None)
+        {
+            _persisting = true;
         }
 
         RollsSucceeded++;

@@ -1,44 +1,47 @@
 ﻿namespace OSK.Petra.Engagements.Models;
 
-public enum EngagementModifierScope 
+/// <summary>
+/// Who a modifier affects, relative to the entity that holds it.
+/// </summary>
+public enum EngagementModifierScope
 {
     /// <summary>
-    /// Modifier applies to the entity itself, and anything beneath it
+    /// Affects only the participant, damage source, or mitigator that holds it.
     /// </summary>
     Entity,
 
     /// <summary>
-    /// The modifier applies to the participant, and anything beneath it
+    /// Affects the participant that holds it, in any matchup.
     /// </summary>
     Participant,
 
     /// <summary>
-    /// The modifier applies to the participant owner, and every participant beneath it
+    /// Affects every participant with the same owner as the holder.
     /// </summary>
     Owner,
 
     /// <summary>
-    /// The modifier applies to the participant's team, and every participant within it
+    /// Affects every participant on the holder's team. A participant with no team is treated as a team of its owner's participants.
     /// </summary>
     Team,
 
     /// <summary>
-    /// The opposing side in a matchup
+    /// Affects whoever the holder is matched against.
     /// </summary>
     Adversary,
 
     /// <summary>
-    /// The modifier applies to the enemy team as a whole
+    /// Affects every participant matched against the holder's team.
     /// </summary>
     Enemy,
 
     /// <summary>
-    /// The modifier applies to all participants in the matchup
+    /// Affects both sides of every matchup the holder is in.
     /// </summary>
     Matchup,
 
     /// <summary>
-    /// The modifier applies to all participants in the scenario
+    /// Affects every participant in the scenario.
     /// </summary>
     Global
 }

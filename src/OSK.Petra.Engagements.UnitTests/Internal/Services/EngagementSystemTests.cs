@@ -314,6 +314,28 @@ public class EngagementSystemTests
     }
 
     [Fact]
+    public void PredictEngagement_OptionsWithoutSampleAmount_RunsSingleSample()
+    {
+        // Arrange
+        var initiator = CreateParticipant(1);
+        var target = CreateParticipant(2);
+        // TestAnalyzer throws if asked for more assessments than it was given
+        SetupTestAnalyzerAssessments(CreateAssessment(initiator, target));
+
+        var scenario = new TestScenario([new EngagementMatchup(initiator, target, 0f)]);
+        var options = new ScenarioPredictionOptions
+        {
+            MatchupOptions = new ScenarioMatchupOptions().WithAnalyzer<TestAnalyzer>()
+        };
+
+        // Act
+        var prediction = _system.PredictEngagement(scenario, options);
+
+        // Assert
+        Assert.Single(prediction.Predictions);
+    }
+
+    [Fact]
     public void PredictEngagement_ZeroSamples_ReturnsNeutralFavorWithoutPredictions()
     {
         // Arrange

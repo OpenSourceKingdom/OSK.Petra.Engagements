@@ -1,6 +1,15 @@
 ﻿namespace OSK.Petra.Engagements.Options;
 
+/// <summary>
+/// Settings for one call to <see cref="Ports.IEngagementSystem.PredictEngagement"/>.
+/// </summary>
 public class ScenarioPredictionOptions: ScenarioOptions
 {
-    public long SampleAmount { get; init; }
+    /// <summary>
+    /// How many times the scenario is run. Predictions average the results of every run. Defaults to 1.
+    /// </summary>
+    /// <remarks>
+    /// A value of 0 or less runs nothing and returns no predictions.
+    /// </remarks>
+    public long SampleAmount { get; init; } = 1;
 }

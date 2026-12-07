@@ -26,7 +26,7 @@ internal class EngagementMatchupContext(IEngagementScenario scenario, Engagement
 
     public void BeginStrike()
     {
-        foreach (var modifier in ModifierDetails.AllModiifers())
+        foreach (var modifier in ModifierDetails.AllModifiers())
         {
             modifier.BeginStrike();
         }

@@ -306,6 +306,43 @@ public class StandardMatchupAnalyzerTests
         context.Verify(m => m.BeginStrike(), Times.Exactly(2));
     }
 
+    [Fact]
+    public void AssessMatchup_DamageSourceOutOfRange_StrikesOnlyWithSourcesInRange()
+    {
+        // Arrange
+        var shortSource = CreateSource(10f, strikeMin: 0f, strikeMax: 2f);
+        var longSource = CreateSource(20f, strikeMin: 0f, strikeMax: 10f);
+        var initiator = CreateSnapshot(CreateParticipant(1), sources: [shortSource, longSource]);
+        var target = CreateSnapshot(CreateParticipant(2));
+        var context = CreateContext(initiator, target, distance: 5f);
+
+        // Act
+        var assessment = _analyzer.AssessMatchup(context.Object);
+
+        // Assert
+        var strike = Assert.Single(assessment.StrikeAssessments);
+        Assert.Same(longSource.Source, strike.Impact.DamageSource);
+        context.Verify(m => m.BeginStrike(), Times.Once);
+    }
+
+    [Fact]
+    public void AssessMatchup_CounterStrikerSourceOutOfRange_CounterStrikesOnlyWithSourcesInRange()
+    {
+        // Arrange
+        var shortSource = CreateSource(10f, strikeMin: 0f, strikeMax: 2f);
+        var longSource = CreateSource(20f, strikeMin: 0f, strikeMax: 10f);
+        var initiator = CreateSnapshot(CreateParticipant(1), sources: [CreateSource(10f)]);
+        var target = CreateSnapshot(CreateParticipant(2), counterStrikeChance: 1f, sources: [shortSource, longSource]);
+        var context = CreateContext(initiator, target, distance: 5f, options: CreateCounterOptions(CounterStrikeMode.TargetOnly, 5));
+
+        // Act
+        var assessment = _analyzer.AssessMatchup(context.Object);
+
+        // Assert
+        Assert.Equal(2, assessment.StrikeAssessments.Count);
+        Assert.Same(longSource.Source, assessment.StrikeAssessments.Last().Impact.DamageSource);
+    }
+
     [Theory]
     [InlineData(CounterStrikeMode.None, 5)]
     [InlineData(CounterStrikeMode.Chained, 0)]
@@ -536,6 +573,7 @@ public class StandardMatchupAnalyzerTests
     [Theory]
     [InlineData(0f, 0f, EngagementModifierRollCondition.OnDamageMitigated, 0)]
     [InlineData(30f, 0f, EngagementModifierRollCondition.OnDamageMitigated, 1)]
+    [InlineData(0f, 1f, EngagementModifierRollCondition.OnDamageMitigated, 0)]
     [InlineData(100f, 0f, EngagementModifierRollCondition.OnDamageIncurred, 0)]
     [InlineData(30f, 0f, EngagementModifierRollCondition.OnDamageIncurred, 1)]
     [InlineData(0f, 0f, EngagementModifierRollCondition.OnCritical, 0)]

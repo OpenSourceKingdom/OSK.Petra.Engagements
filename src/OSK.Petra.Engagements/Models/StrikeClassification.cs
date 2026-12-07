@@ -1,29 +1,35 @@
 ﻿namespace OSK.Petra.Engagements.Models;
 
+/// <summary>
+/// How effective a strike was, based on its true damage as a share of its base damage.
+/// </summary>
+/// <remarks>
+/// A critical multiplier can push the share above 100%.
+/// </remarks>
 public enum StrikeClassification
 {
     /// <summary>
-    /// The damage was completely mitigated
+    /// No damage got through, or the strike had no base damage.
     /// </summary>
     Mitigated,
 
     /// <summary>
-    /// DamageRange was incurred but was mostly mitigated
+    /// Up to 25% of the base damage got through.
     /// </summary>
     Ineffective,
 
     /// <summary>
-    /// DamageRange was incurred and was not resisted
+    /// More than 25% and up to 75% of the base damage got through.
     /// </summary>
     Normal,
 
     /// <summary>
-    /// DamageRange was incurred and achieved significant impact
+    /// More than 75%, but less than all, of the base damage got through.
     /// </summary>
     Effective,
 
     /// <summary>
-    /// Damaged was incurred and obliterated the target
+    /// All of the base damage or more got through.
     /// </summary>
     OverMatch
 }
