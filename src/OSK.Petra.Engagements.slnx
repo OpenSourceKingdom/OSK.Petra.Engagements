@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="OSK.Petra.Engagements.UnitTests/OSK.Petra.Engagements.UnitTests.csproj" Id="ee9a5620-0332-4bf7-8714-8853694f37fb" />
+  <Project Path="OSK.Petra.Engagements/OSK.Petra.Engagements.csproj" />
+</Solution>
