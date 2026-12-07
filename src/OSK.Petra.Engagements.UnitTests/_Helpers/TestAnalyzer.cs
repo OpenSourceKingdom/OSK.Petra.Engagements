@@ -5,12 +5,11 @@ namespace OSK.Petra.Engagements.UnitTests._Helpers;
 
 public class TestAnalyzer(IList<MatchupAssessment> assessments) : IEngagementMatchupAnalyzer
 {
-    private int _index;
-
+    // The engagement system creates a new analyzer per matchup, so progress is tracked by consuming the shared list rather than an instance index
     public MatchupAssessment AssessMatchup(IEngagementMatchupContext context)
     {
-        var assessment = assessments[_index];
-        _index++;
+        var assessment = assessments[0];
+        assessments.RemoveAt(0);
 
         return assessment;
     }
