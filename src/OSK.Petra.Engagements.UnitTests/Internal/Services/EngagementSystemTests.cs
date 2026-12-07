@@ -198,8 +198,7 @@ public class EngagementSystemTests
         var initiator = new EngagementParticipant(1, [CreateDamageSource()]);
         var target = new EngagementParticipant(2, Array.Empty<IDamageMitigator>());
         var creator = new EngagementScenarioCreator();
-        creator.WithFixedEnumeration()
-            .WithMatchup(new EngagementMatchup(initiator, target, 0f))
+        creator.WithMatchup(new EngagementMatchup(initiator, target, 0f))
             .WithMatchup(new EngagementMatchup(initiator, target, 0f))
             .WithGlobalModifier(modifier.Object);
         var scenario = creator.Build();

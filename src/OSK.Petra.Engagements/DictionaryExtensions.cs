@@ -15,9 +15,14 @@ public static class DictionaryExtensions
         /// Merges the applied modifiers from <paramref name="other"/> into this lookup.
         /// </summary>
         /// <remarks>
-        /// Entries are copied, not shared. When this lookup already has an entry for the same modifier and holder
-        /// (compared by reference), the entry is replaced with the copy, so its usage counts reflect the latest roll.
-        /// Otherwise the copy is appended.
+        /// 💡Notes:
+        /// <list type="bullet">
+        /// <item>Entries are copied, not shared.</item>
+        /// <item>
+        /// When this lookup already has an entry for the same modifier and holder (compared by reference), the entry is replaced
+        /// with the copy, so its usage counts reflect the latest roll. Otherwise the copy is appended.
+        /// </item>
+        /// </list>
         /// </remarks>
         /// <param name="other">The lookup to merge in.</param>
         /// <exception cref="ArgumentNullException"><paramref name="other"/> is <see langword="null"/>.</exception>

@@ -6,7 +6,10 @@ namespace OSK.Petra.Engagements.Models;
 /// Decides which matchup runs next in a scenario, and when the scenario ends.
 /// </summary>
 /// <remarks>
-/// A new enumerator is created for every sample, so it may keep its own position state.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>A new enumerator is created for every sample, so it may keep its own position state.</item>
+/// </list>
 /// </remarks>
 public interface IEngagementMatchupEnumerator
 {

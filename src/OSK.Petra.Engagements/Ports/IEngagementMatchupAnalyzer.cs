@@ -7,9 +7,14 @@ namespace OSK.Petra.Engagements.Ports;
 /// Resolves a single matchup into strikes.
 /// </summary>
 /// <remarks>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
 /// The library provides <see cref="Analyzers.Standard.StandardMatchupAnalyzer"/>. To write your own, deriving from
 /// <see cref="Analyzers.EngagementMatchupAnalyzerBase"/> gives you validation, modifiers, and counter strikes.
-/// Analyzers are created through the service provider, so constructor dependencies must be registered.
+/// </item>
+/// <item>Analyzers are created through the service provider, so constructor dependencies must be registered.</item>
+/// </list>
 /// </remarks>
 [HexagonalIntegration(HexagonalIntegrationType.LibraryProvided, HexagonalIntegrationType.ConsumerOptional)]
 public interface IEngagementMatchupAnalyzer

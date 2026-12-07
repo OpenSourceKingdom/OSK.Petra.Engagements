@@ -7,7 +7,10 @@ namespace OSK.Petra.Engagements.Ports;
 /// Decides how effective a damage source is against a mitigator, for example a piercing weapon against plate armor.
 /// </summary>
 /// <remarks>
-/// Required by <see cref="Analyzers.Standard.StandardMatchupAnalyzer"/>. The library has no implementation, so you must register one.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>Required by <see cref="Analyzers.Standard.StandardMatchupAnalyzer"/>. The library has no implementation, so you must register one.</item>
+/// </list>
 /// </remarks>
 [HexagonalIntegration(HexagonalIntegrationType.ConsumerRequired)]
 public interface IDamageEvaluator

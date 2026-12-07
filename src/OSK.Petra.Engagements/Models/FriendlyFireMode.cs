@@ -3,7 +3,12 @@
 /// <summary>
 /// Which allied matchups are allowed. Participants are allies if they share an owner, or both have the same non-null team.
 /// </summary>
-/// <remarks>A matchup that isn't allowed is reported as <see cref="MatchupStatus.Prohibited"/>.</remarks>
+/// <remarks>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>A matchup that isn't allowed is reported as <see cref="MatchupStatus.Prohibited"/>.</item>
+/// </list>
+/// </remarks>
 public enum FriendlyFireMode
 {
     /// <summary>

@@ -4,9 +4,14 @@
 /// An effect that may activate during an engagement, such as a buff, debuff, or special ability.
 /// </summary>
 /// <remarks>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
 /// Attach modifiers to a composition's <see cref="EngagementComposition.Modifiers"/>, or to the whole scenario with
 /// <see cref="Ports.IEngagementScenarioCreator.WithGlobalModifier(IEngagementModifier)"/>.
-/// The library tracks when a modifier activates. To change the matchup when it does, implement <see cref="IEngagementMatchupModifier"/>.
+/// </item>
+/// <item>The library tracks when a modifier activates. To change the matchup when it does, implement <see cref="IEngagementMatchupModifier"/>.</item>
+/// </list>
 /// </remarks>
 public interface IEngagementModifier
 {
@@ -38,7 +43,13 @@ public interface IEngagementModifier
     /// <summary>
     /// Gets the modifier's odds and usage limits.
     /// </summary>
-    /// <remarks>Called once when the scenario starts running. Must not return <see langword="null"/>.</remarks>
+    /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Called once when the scenario starts running.</item>
+    /// <item>Must not return <see langword="null"/>.</item>
+    /// </list>
+    /// </remarks>
     /// <returns>The modifier's specification.</returns>
     EngagementModifierSpecification GetSpecification();
 }

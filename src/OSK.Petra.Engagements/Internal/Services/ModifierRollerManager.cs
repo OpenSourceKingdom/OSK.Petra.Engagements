@@ -8,9 +8,14 @@ namespace OSK.Petra.Engagements.Internal.Services;
 /// Creates one <see cref="ModifierRoller"/> per modifier and holder for a sample, and works out which rollers apply to each matchup.
 /// </summary>
 /// <remarks>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
 /// Rollers are stored by where their scope makes them reachable: scenario-wide, by holder composition, by owner, by team, or by the
-/// holder's team for <see cref="EngagementModifierScope.Enemy"/> modifiers. <see cref="GetMatchupModifierDetails"/> then gathers the
-/// rollers that reach each side of a matchup.
+/// holder's team for <see cref="EngagementModifierScope.Enemy"/> modifiers.
+/// </item>
+/// <item><see cref="GetMatchupModifierDetails"/> then gathers the rollers that reach each side of a matchup.</item>
+/// </list>
 /// </remarks>
 internal class ModifierRollerManager
 {

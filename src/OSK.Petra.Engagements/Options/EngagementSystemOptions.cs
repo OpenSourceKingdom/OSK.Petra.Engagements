@@ -23,7 +23,12 @@ public class EngagementSystemOptions
     /// <summary>
     /// Sets the analyzer used when neither the matchup nor the scenario options choose one.
     /// </summary>
-    /// <remarks>The analyzer is created through the service provider, so its dependencies must be registered.</remarks>
+    /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>The analyzer is created through the service provider, so its dependencies must be registered.</item>
+    /// </list>
+    /// </remarks>
     /// <typeparam name="TAnalyzer">The analyzer to use.</typeparam>
     public void WithDefaultAnalyzer<TAnalyzer>()
         where TAnalyzer: IEngagementMatchupAnalyzer

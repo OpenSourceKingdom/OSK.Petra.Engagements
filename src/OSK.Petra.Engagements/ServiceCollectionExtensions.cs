@@ -17,8 +17,13 @@ public static class ServiceCollectionExtensions
         /// Registers <see cref="IEngagementSystem"/> with default options.
         /// </summary>
         /// <remarks>
+        /// 💡Notes:
+        /// <list type="bullet">
+        /// <item>
         /// The default <see cref="Analyzers.Standard.StandardMatchupAnalyzer"/> needs an <see cref="IDamageEvaluator"/>,
         /// which you must register yourself.
+        /// </item>
+        /// </list>
         /// </remarks>
         /// <returns>The same service collection, for chaining.</returns>
         public IServiceCollection AddEngagementSystem()
@@ -28,8 +33,11 @@ public static class ServiceCollectionExtensions
         /// Registers <see cref="IEngagementSystem"/> as a transient service and configures its options.
         /// </summary>
         /// <remarks>
-        /// Analyzers are created through the service provider, so any constructor dependency they need must also be registered.
-        /// The default <see cref="Analyzers.Standard.StandardMatchupAnalyzer"/> needs an <see cref="IDamageEvaluator"/>.
+        /// 💡Notes:
+        /// <list type="bullet">
+        /// <item>Analyzers are created through the service provider, so any constructor dependency they need must also be registered.</item>
+        /// <item>The default <see cref="Analyzers.Standard.StandardMatchupAnalyzer"/> needs an <see cref="IDamageEvaluator"/>.</item>
+        /// </list>
         /// </remarks>
         /// <param name="configurator">Configures the system options, such as the default analyzer.</param>
         /// <returns>The same service collection, for chaining.</returns>

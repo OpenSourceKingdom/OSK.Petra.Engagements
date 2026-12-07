@@ -6,7 +6,10 @@ namespace OSK.Petra.Engagements.Models;
 /// A participant's composition and the snapshots of everything it holds, captured once when the scenario starts running.
 /// </summary>
 /// <remarks>
-/// Analyzers work from snapshots, so changes to a participant during a run are not seen until the next call to the engagement system.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>Analyzers work from snapshots, so changes to a participant during a run are not seen until the next call to the engagement system.</item>
+/// </list>
 /// </remarks>
 /// <param name="participant">The participant.</param>
 /// <param name="composition">The participant's composition.</param>

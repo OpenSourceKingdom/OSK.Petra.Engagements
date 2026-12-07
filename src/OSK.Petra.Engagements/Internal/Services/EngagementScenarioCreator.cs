@@ -1,4 +1,5 @@
-﻿using OSK.Petra.Engagements.Models;
+﻿using OSK.Petra.Engagements.Enumerators.Fixed;
+using OSK.Petra.Engagements.Models;
 using OSK.Petra.Engagements.Ports;
 using System;
 using System.Collections.Generic;
@@ -9,7 +10,7 @@ internal class EngagementScenarioCreator : IEngagementScenarioCreator
 {
     #region Variables
 
-    private Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator>? _enumeratorFactory;
+    private Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator> _enumeratorFactory = matchups => new FixedEngagementEnumerator([.. matchups]);
     private readonly List<IEngagementModifier> _modifiers = []; 
     private readonly List<EngagementMatchup> _matchups = [];
     private readonly EngagementProperties _properties = new();

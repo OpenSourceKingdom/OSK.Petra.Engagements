@@ -4,8 +4,11 @@
 /// A combatant in an engagement, such as a unit or character.
 /// </summary>
 /// <remarks>
-/// Participants are matched by reference, so use the same instance everywhere you mean the same combatant.
-/// <see cref="EngagementParticipant"/> is a ready-made implementation.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>Participants are matched by reference, so use the same instance everywhere you mean the same combatant.</item>
+/// <item><see cref="EngagementParticipant"/> is a ready-made implementation.</item>
+/// </list>
 /// </remarks>
 public interface IEngagementParticipant
 {
@@ -23,7 +26,11 @@ public interface IEngagementParticipant
     /// Gets the participant's current damage sources, mitigators, and modifiers.
     /// </summary>
     /// <remarks>
-    /// Called once each time the engagement system runs a scenario. Return a new instance on each call, since the instance is used to track the participant's modifiers.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Called once each time the engagement system runs a scenario.</item>
+    /// <item>Return a new instance on each call, since the instance is used to track the participant's modifiers.</item>
+    /// </list>
     /// </remarks>
     /// <returns>The participant's composition.</returns>
     EngagementParticipantComposition GetComposition();

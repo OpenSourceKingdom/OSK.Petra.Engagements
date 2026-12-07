@@ -1,5 +1,4 @@
-﻿using OSK.Petra.Engagements.Enumerators.Fixed;
-using OSK.Petra.Engagements.Models;
+﻿using OSK.Petra.Engagements.Models;
 using OSK.Petra.Engagements.Ports;
 using System;
 using System.Collections.Generic;
@@ -18,8 +17,13 @@ public static class EngagementScenarioCreatorExtensions
         /// Adds a one-on-one matchup between a single damage source and a single mitigator.
         /// </summary>
         /// <remarks>
+        /// 💡Notes:
+        /// <list type="bullet">
+        /// <item>
         /// Each side is wrapped in a new <see cref="EngagementParticipant"/>. The initiator gets owner 0 and the target gets owner 1,
         /// so the matchup is never friendly fire.
+        /// </item>
+        /// </list>
         /// </remarks>
         /// <param name="initiator">The damage source that strikes.</param>
         /// <param name="target">The mitigator that is struck.</param>
@@ -31,7 +35,12 @@ public static class EngagementScenarioCreatorExtensions
         /// <summary>
         /// Adds a one-on-one matchup between a single damage source and a single mitigator, assessed by <typeparamref name="TAnalyzer"/>.
         /// </summary>
-        /// <remarks>Participants are created the same way as in <see cref="WithMatchup(IEngagementScenarioCreator, IDamageSource, IDamageMitigator, float)"/>.</remarks>
+        /// <remarks>
+        /// 💡Notes:
+        /// <list type="bullet">
+        /// <item>Participants are created the same way as in <see cref="WithMatchup(IEngagementScenarioCreator, IDamageSource, IDamageMitigator, float)"/>.</item>
+        /// </list>
+        /// </remarks>
         /// <typeparam name="TAnalyzer">The analyzer that assesses this matchup, overriding the scenario and system defaults.</typeparam>
         /// <param name="initiator">The damage source that strikes.</param>
         /// <param name="target">The mitigator that is struck.</param>
@@ -45,7 +54,10 @@ public static class EngagementScenarioCreatorExtensions
         /// Adds a one-on-one matchup for each source and mitigator pair, all at the same distance.
         /// </summary>
         /// <remarks>
-        /// Every pair gets its own new participants (owner 0 and owner 1), so pairs never share modifiers or state with each other.
+        /// 💡Notes:
+        /// <list type="bullet">
+        /// <item>Every pair gets its own new participants (owner 0 and owner 1), so pairs never share modifiers or state with each other.</item>
+        /// </list>
         /// </remarks>
         /// <param name="matchups">The source and mitigator pairs.</param>
         /// <param name="distance">The distance used for every pair. Negative values are treated as 0.</param>
@@ -135,8 +147,13 @@ public static class EngagementScenarioCreatorExtensions
         /// Adds each modifier as a scenario-wide modifier.
         /// </summary>
         /// <remarks>
+        /// 💡Notes:
+        /// <list type="bullet">
+        /// <item>
         /// Follows the same rules as <see cref="IEngagementScenarioCreator.WithGlobalModifier(IEngagementModifier)"/>: only
         /// <see cref="EngagementModifierScope.Global"/> and <see cref="EngagementModifierScope.Entity"/> modifiers are kept, and any other scope is silently ignored.
+        /// </item>
+        /// </list>
         /// </remarks>
         /// <param name="modifiers">The modifiers to add.</param>
         /// <returns>The same creator, for chaining.</returns>
@@ -153,16 +170,6 @@ public static class EngagementScenarioCreatorExtensions
                 creator.WithGlobalModifier(m);
             }
 
-            return creator;
-        }
-
-        /// <summary>
-        /// Runs the scenario's matchups once each, in the order they were added.
-        /// </summary>
-        /// <returns>The same creator, for chaining.</returns>
-        public IEngagementScenarioCreator WithFixedEnumeration()
-        {
-            creator.WithEnumerator(matchups => new FixedEngagementEnumerator([.. matchups]));
             return creator;
         }
     }

@@ -1,5 +1,4 @@
 using Moq;
-using OSK.Petra.Engagements.Enumerators.Fixed;
 using OSK.Petra.Engagements.Models;
 using OSK.Petra.Engagements.Ports;
 using OSK.Petra.Engagements.UnitTests._Helpers;
@@ -220,28 +219,6 @@ public class EngagementScenarioCreatorExtensionsTests
         // Assert
         Assert.Same(_mockCreator.Object, result);
         Assert.Equal([first, second], _capturedModifiers);
-    }
-
-    #endregion
-
-    #region WithFixedEnumeration
-
-    [Fact]
-    public void WithFixedEnumeration_Called_RegistersFixedEnumeratorFactory()
-    {
-        // Arrange
-        Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator>? factory = null;
-        _mockCreator.Setup(m => m.WithEnumerator(It.IsAny<Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator>>()))
-            .Callback<Func<IEnumerable<EngagementMatchup>, IEngagementMatchupEnumerator>>(f => factory = f)
-            .Returns(_mockCreator.Object);
-
-        // Act
-        var result = _mockCreator.Object.WithFixedEnumeration();
-
-        // Assert
-        Assert.Same(_mockCreator.Object, result);
-        Assert.NotNull(factory);
-        Assert.IsType<FixedEngagementEnumerator>(factory([]));
     }
 
     #endregion

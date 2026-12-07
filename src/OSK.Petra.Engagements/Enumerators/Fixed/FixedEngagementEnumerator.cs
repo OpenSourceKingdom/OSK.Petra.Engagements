@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace OSK.Petra.Engagements.Enumerators.Fixed;
 
-internal class FixedEngagementEnumerator(EngagementMatchup[] matchups) : IEngagementMatchupEnumerator
+public class FixedEngagementEnumerator(EngagementMatchup[] matchups) : IEngagementMatchupEnumerator
 {
     #region Variables
 

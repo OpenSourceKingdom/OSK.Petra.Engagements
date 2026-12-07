@@ -6,8 +6,13 @@ namespace OSK.Petra.Engagements.Models;
 /// The stats of a participant, damage source, or mitigator at the moment the scenario starts running.
 /// </summary>
 /// <remarks>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
 /// Each composition instance is also the identity that modifiers are tracked against, so return a new instance from each <c>GetComposition</c> call
 /// rather than sharing one between entities.
+/// </item>
+/// </list>
 /// </remarks>
 public abstract class EngagementComposition
 {

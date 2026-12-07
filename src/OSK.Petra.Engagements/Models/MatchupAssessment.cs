@@ -31,7 +31,10 @@ public class MatchupAssessment
     /// Modifiers that activated on the initiator itself, followed by every scenario-wide and matchup-wide modifier that activated.
     /// </summary>
     /// <remarks>
-    /// Modifiers on damage sources and mitigators are listed on <see cref="StrikeImpact.AppliedModifiers"/> and <see cref="StrikeMitigation.AppliedModifiers"/> instead.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Modifiers on damage sources and mitigators are listed on <see cref="StrikeImpact.AppliedModifiers"/> and <see cref="StrikeMitigation.AppliedModifiers"/> instead.</item>
+    /// </list>
     /// </remarks>
     public IReadOnlyCollection<AppliedEngagementModifier> ModifiersAppliedToInitiator { get; init; } = [];
 
@@ -39,7 +42,10 @@ public class MatchupAssessment
     /// Modifiers that activated on the target itself, followed by every scenario-wide and matchup-wide modifier that activated.
     /// </summary>
     /// <remarks>
-    /// Scenario-wide and matchup-wide modifiers appear in both this list and <see cref="ModifiersAppliedToInitiator"/>, so don't add the two lists together.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Scenario-wide and matchup-wide modifiers appear in both this list and <see cref="ModifiersAppliedToInitiator"/>, so don't add the two lists together.</item>
+    /// </list>
     /// </remarks>
     public IReadOnlyCollection<AppliedEngagementModifier> ModifiersAppliedToTarget { get; init; } = [];
 }

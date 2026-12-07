@@ -7,7 +7,10 @@ namespace OSK.Petra.Engagements.Ports;
 /// A set of participants, scenario-wide modifiers, and the order their matchups run in.
 /// </summary>
 /// <remarks>
-/// Usually built with an <see cref="IEngagementScenarioCreator"/> through the <see cref="EngagementSystemExtensions"/> overloads.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>Usually built with an <see cref="IEngagementScenarioCreator"/> through the <see cref="EngagementSystemExtensions"/> overloads.</item>
+/// </list>
 /// </remarks>
 public interface IEngagementScenario
 {

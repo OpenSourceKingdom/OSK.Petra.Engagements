@@ -32,7 +32,10 @@ public class StrikeImpact
     /// Whether the strike was critical, judged by <see cref="DamageMultiplier"/> being greater than 1.
     /// </summary>
     /// <remarks>
-    /// A critical that rolled a multiplier of 1 or less reports <see langword="false"/> here.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>A critical that rolled a multiplier of 1 or less reports <see langword="false"/> here.</item>
+    /// </list>
     /// </remarks>
     public bool IsCritical => DamageMultiplier > 1;
 

@@ -9,8 +9,13 @@ namespace OSK.Petra.Engagements.Models;
 /// Supplies the randomness used for every roll in a scenario: damage, criticals, protection, counter strikes, and modifier chances.
 /// </summary>
 /// <remarks>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
 /// When predicting, the scenario runs once per sample. Only a provider made with <see cref="FromFactory"/> can use a different generator for each sample.
 /// The others reuse the same generator or roller for every sample.
+/// </item>
+/// </list>
 /// </remarks>
 public class ProbabilityProvider
 {
@@ -20,7 +25,11 @@ public class ProbabilityProvider
     /// A deterministic provider that always rolls the midpoint of a range.
     /// </summary>
     /// <remarks>
-    /// Useful for a single "expected" result. A chance roll compares against 0.5, so chances of at least 50% always succeed and lower chances always fail.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Useful for a single "expected" result.</item>
+    /// <item>A chance roll compares against 0.5, so chances of at least 50% always succeed and lower chances always fail.</item>
+    /// </list>
     /// </remarks>
     public readonly static ProbabilityProvider MostLikely = new(Probability.CreateRoller(new MostLikelyRandomNumberGenerator()));
 

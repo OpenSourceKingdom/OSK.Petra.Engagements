@@ -14,7 +14,11 @@ public interface IDamageMitigator
     /// Gets the mitigator's current stats.
     /// </summary>
     /// <remarks>
-    /// Called once each time the engagement system runs a scenario. Return a new instance on each call, since the instance is used to track the mitigator's modifiers.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Called once each time the engagement system runs a scenario.</item>
+    /// <item>Return a new instance on each call, since the instance is used to track the mitigator's modifiers.</item>
+    /// </list>
     /// </remarks>
     /// <returns>The mitigator's composition.</returns>
     MitigatorComposition GetComposition();

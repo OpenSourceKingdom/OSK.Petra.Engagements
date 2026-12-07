@@ -188,10 +188,7 @@ internal class EngagementSystem(IOptions<EngagementSystemOptions> options, IServ
     private void IterateMatchups(IEngagementScenario scenario, long sampleAmount, ScenarioMatchupOptions? matchupOptions, Action<IEngagementMatchupAnalyzer, EngagementMatchupContext> action)
     {
         matchupOptions ??= new();
-        var analyzerType = matchupOptions?.DefaultMatchupAnalyzerType ?? options.Value?.DefaultMatchupAnalyzerType ?? typeof(StandardMatchupAnalyzer);
-
-        var scenarioAnalyzer = (IEngagementMatchupAnalyzer)ActivatorUtilities.CreateInstance(services, analyzerType);
-
+        var defaultAnalyzerType = matchupOptions?.DefaultMatchupAnalyzerType ?? options.Value?.DefaultMatchupAnalyzerType ?? typeof(StandardMatchupAnalyzer);
         var probabilityProvider = matchupOptions?.ProbabilityProvider ?? ProbabilityProvider.FromGenerator(new SeededRandomNumberGenerator());
 
         var generation = 0;
@@ -208,7 +205,7 @@ internal class EngagementSystem(IOptions<EngagementSystemOptions> options, IServ
             while (enumerator.TryGetNextMatchup(engagementContext, out var matchup))
             {
                 var analyzer = matchup.Value.AnalyzerType is null
-                    ? scenarioAnalyzer
+                    ? (IEngagementMatchupAnalyzer)ActivatorUtilities.CreateInstance(services, defaultAnalyzerType)
                     : (IEngagementMatchupAnalyzer)ActivatorUtilities.CreateInstance(services, matchup.Value.AnalyzerType);
 
                 var matchupModifierDetails = modifierHandler.GetMatchupModifierDetails(matchup.Value.Initiator, matchup.Value.Target);

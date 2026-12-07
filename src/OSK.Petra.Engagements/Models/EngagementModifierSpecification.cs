@@ -9,7 +9,10 @@ public class EngagementModifierSpecification
     /// The chance, from 0 to 1, that the modifier activates when it rolls. <see langword="null"/> means it always activates.
     /// </summary>
     /// <remarks>
-    /// Only modifiers with a chance can be adjusted through <see cref="IModifierRoller.TryAdjustChance(float)"/>.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Only modifiers with a chance can be adjusted through <see cref="IModifierRoller.TryAdjustChance(float)"/>.</item>
+    /// </list>
     /// </remarks>
     public float? Chance { get; set; }
 

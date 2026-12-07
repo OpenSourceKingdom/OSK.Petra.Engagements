@@ -14,7 +14,12 @@ public class ScenarioMatchupOptions
     /// <summary>
     /// The source of randomness for the run. When <see langword="null"/>, a new randomly seeded generator is used, so results differ between calls.
     /// </summary>
-    /// <remarks>Use <see cref="ProbabilityProvider.MostLikely"/> or a seeded generator for repeatable results.</remarks>
+    /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Use <see cref="ProbabilityProvider.MostLikely"/> or a seeded generator for repeatable results.</item>
+    /// </list>
+    /// </remarks>
     public ProbabilityProvider? ProbabilityProvider { get; init; }
 
     /// <summary>
@@ -40,7 +45,12 @@ public class ScenarioMatchupOptions
     /// <summary>
     /// Sets the analyzer for matchups that don't choose their own.
     /// </summary>
-    /// <remarks>The analyzer is created through the service provider, so its dependencies must be registered.</remarks>
+    /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>The analyzer is created through the service provider, so its dependencies must be registered.</item>
+    /// </list>
+    /// </remarks>
     /// <typeparam name="TAnalyzer">The analyzer to use.</typeparam>
     /// <returns>This instance, for chaining.</returns>
     public ScenarioMatchupOptions WithAnalyzer<TAnalyzer>()

@@ -12,7 +12,9 @@ namespace OSK.Petra.Engagements.Analyzers;
 /// Base for analyzers that resolve a matchup as a series of strikes, handling validation, modifier rolls, counter strikes, and strike classification.
 /// </summary>
 /// <remarks>
-/// <para>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
 /// A valid matchup runs in this order:
 /// <list type="number">
 /// <item>Modifiers roll for <see cref="EngagementPhase.Start"/>.</item>
@@ -23,10 +25,9 @@ namespace OSK.Petra.Engagements.Analyzers;
 /// <item>If a counter strike was triggered, the striker and target swap and step 2 repeats.</item>
 /// <item>Modifiers roll for <see cref="EngagementPhase.End"/>.</item>
 /// </list>
-/// </para>
-/// <para>
-/// Instances hold counter-strike state while assessing, so one instance must not assess matchups concurrently.
-/// </para>
+/// </item>
+/// <item>Instances hold counter-strike state while assessing, so one instance must not assess matchups concurrently.</item>
+/// </list>
 /// </remarks>
 public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
 {
@@ -44,7 +45,10 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
 
     /// <inheritdoc/>
     /// <remarks>
-    /// When <see cref="ValidateMatchup"/> fails, no strikes or modifiers are processed and the assessment only carries the validation.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>When <see cref="ValidateMatchup"/> fails, no strikes or modifiers are processed and the assessment only carries the validation.</item>
+    /// </list>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     public MatchupAssessment AssessMatchup(IEngagementMatchupContext context)
@@ -79,8 +83,13 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
     /// Resolves a single strike from one damage source against the target.
     /// </summary>
     /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>
     /// Implementations should roll <see cref="EngagementPhase.Strike"/> modifiers with <see cref="ProcessModifiers"/>, merge them into
     /// <paramref name="appliedModifiers"/>, and call <see cref="AttemptCounterStrike"/> if the target may strike back.
+    /// </item>
+    /// </list>
     /// </remarks>
     /// <param name="context">The matchup being assessed.</param>
     /// <param name="appliedModifiers">
@@ -97,7 +106,10 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
     /// Queues a counter strike from <paramref name="counterInitiator"/> if the options and the participant's chance allow it.
     /// </summary>
     /// <remarks>
-    /// <para>The counter strike is skipped when any of these is true:</para>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>
+    /// The counter strike is skipped when any of these is true:
     /// <list type="bullet">
     /// <item><see cref="CounterStrikeOptions.Mode"/> is <see cref="CounterStrikeMode.None"/>, or no counter-strike options are set.</item>
     /// <item>The chain has reached <see cref="CounterStrikeOptions.MaxCounterStrikeDepth"/>. One depth is a counter and the reply to it.</item>
@@ -105,7 +117,9 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
     /// <item>None of the counter initiator's damage sources can reach the strike distance.</item>
     /// <item>The roll against <see cref="EngagementParticipantComposition.CounterStrikeChance"/> fails. A chance of 1 or more always succeeds, and 0 or less never does.</item>
     /// </list>
-    /// <para>A queued counter strike starts after the current striker has used all of its damage sources.</para>
+    /// </item>
+    /// <item>A queued counter strike starts after the current striker has used all of its damage sources.</item>
+    /// </list>
     /// </remarks>
     /// <param name="context">The matchup being assessed.</param>
     /// <param name="counterInitiator">The participant that would strike back.</param>
@@ -140,15 +154,19 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
     /// Rolls every modifier that applies to this point in the matchup and returns the ones that activated.
     /// </summary>
     /// <remarks>
-    /// <para>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>
     /// Rolls scenario and matchup modifiers, the initiator's own modifiers, the modifiers on <paramref name="damageSource"/>, and the modifiers
-    /// on the target's mitigators. Rollers that can no longer roll are skipped. An activated <see cref="IEngagementMatchupModifier"/>
-    /// is applied to <paramref name="context"/> immediately.
-    /// </para>
-    /// <para>
+    /// on the target's mitigators.
+    /// </item>
+    /// <item>Rollers that can no longer roll are skipped.</item>
+    /// <item>An activated <see cref="IEngagementMatchupModifier"/> is applied to <paramref name="context"/> immediately.</item>
+    /// <item>
     /// The result is keyed by the composition each modifier applies to. Scenario and matchup modifiers share one internal key,
     /// which <see cref="GetEffectiveAppliedModifiers"/> knows how to read.
-    /// </para>
+    /// </item>
+    /// </list>
     /// </remarks>
     /// <param name="context">The matchup being assessed.</param>
     /// <param name="initiator">The participant currently striking.</param>
@@ -261,8 +279,11 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
     /// Classifies a strike by the share of its base damage that got through.
     /// </summary>
     /// <remarks>
-    /// The share is <paramref name="trueDamage"/> divided by <paramref name="baseDamage"/>. See <see cref="StrikeClassification"/> for the thresholds.
-    /// A base damage of 0 or less is always <see cref="StrikeClassification.Mitigated"/>.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>The share is <paramref name="trueDamage"/> divided by <paramref name="baseDamage"/>. See <see cref="StrikeClassification"/> for the thresholds.</item>
+    /// <item>A base damage of 0 or less is always <see cref="StrikeClassification.Mitigated"/>.</item>
+    /// </list>
     /// </remarks>
     /// <param name="trueDamage">The damage dealt after criticals and mitigation.</param>
     /// <param name="baseDamage">The damage rolled before criticals and mitigation.</param>
@@ -301,11 +322,16 @@ public abstract class EngagementMatchupAnalyzerBase : IEngagementMatchupAnalyzer
     /// Checks whether the matchup can be resolved.
     /// </summary>
     /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>
     /// Checks are made in this order, and the first failure is returned:
     /// <list type="number">
     /// <item><see cref="MatchupStatus.InvalidMatchup"/>: the initiator has no damage sources.</item>
     /// <item><see cref="MatchupStatus.OutOfRange"/>: none of the initiator's damage sources has a strike range that contains the distance.</item>
     /// <item><see cref="MatchupStatus.Prohibited"/>: the matchup is friendly fire that <see cref="Options.ScenarioMatchupOptions.FriendlyFireMode"/> doesn't allow.</item>
+    /// </list>
+    /// </item>
     /// </list>
     /// </remarks>
     /// <param name="context">The matchup being assessed.</param>

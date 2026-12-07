@@ -1,7 +1,7 @@
 using Moq;
+using OSK.Petra.Engagements.Enumerators.Fixed;
 using OSK.Petra.Engagements.Internal.Services;
 using OSK.Petra.Engagements.Models;
-using OSK.Petra.Engagements.Ports;
 
 namespace OSK.Petra.Engagements.UnitTests.Internal.Services;
 
@@ -70,7 +70,7 @@ public class EngagementScenarioCreatorTests
 
         // Assert
         Assert.Same(_creator, result);
-        Assert.Contains(modifier.Object, BuildScenarioWithRequiredComponents().GlobalModifiers);
+        Assert.Contains(modifier.Object, _creator.Build().GlobalModifiers);
     }
 
     [Theory]
@@ -90,7 +90,7 @@ public class EngagementScenarioCreatorTests
         _creator.WithGlobalModifier(modifier.Object);
 
         // Assert
-        Assert.DoesNotContain(modifier.Object, BuildScenarioWithRequiredComponents().GlobalModifiers);
+        Assert.DoesNotContain(modifier.Object, _creator.Build().GlobalModifiers);
     }
 
     #endregion
@@ -121,7 +121,7 @@ public class EngagementScenarioCreatorTests
 
         // Assert
         Assert.Same(_creator, result);
-        Assert.Equal([initiator.Object, target.Object], BuildScenarioWithRequiredComponents().Participants);
+        Assert.Equal([initiator.Object, target.Object], _creator.Build().Participants);
     }
 
     #endregion
@@ -139,7 +139,7 @@ public class EngagementScenarioCreatorTests
 
         // Assert
         Assert.Same(_creator, result);
-        Assert.Equal(42, BuildScenarioWithRequiredComponents().ExtraProperties.Get(property));
+        Assert.Equal(42, _creator.Build().ExtraProperties.Get(property));
     }
 
     #endregion
@@ -147,10 +147,17 @@ public class EngagementScenarioCreatorTests
     #region Build
 
     [Fact]
-    public void Build_MissingEnumerator_ThrowsInvalidOperationException()
+    public void Build_NoEnumeratorChosen_ScenarioCreatesFixedEnumerator()
     {
-        // Arrange/Act/Assert
-        Assert.Throws<InvalidOperationException>(() => _creator.Build());
+        // Arrange
+        var matchup = new EngagementMatchup(new Mock<IEngagementParticipant>().Object, new Mock<IEngagementParticipant>().Object, 1f);
+        _creator.WithMatchup(matchup);
+
+        // Act
+        var scenario = _creator.Build();
+
+        // Assert
+        Assert.IsType<FixedEngagementEnumerator>(scenario.CreateEnumerator());
     }
 
     [Fact]
@@ -172,16 +179,6 @@ public class EngagementScenarioCreatorTests
 
         // Assert
         Assert.Equal([first, second], factoryInputs);
-    }
-
-    #endregion
-
-    #region Helpers
-
-    private IEngagementScenario BuildScenarioWithRequiredComponents()
-    {
-        _creator.WithEnumerator(_ => new Mock<IEngagementMatchupEnumerator>().Object);
-        return _creator.Build();
     }
 
     #endregion

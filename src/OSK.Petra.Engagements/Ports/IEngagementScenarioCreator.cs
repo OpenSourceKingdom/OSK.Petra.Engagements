@@ -7,7 +7,15 @@ namespace OSK.Petra.Engagements.Ports;
 /// <summary>
 /// Builds an <see cref="IEngagementScenario"/>. See <see cref="EngagementScenarioCreatorExtensions"/> for shorthand overloads.
 /// </summary>
-/// <remarks>An enumerator must be chosen with <see cref="WithEnumerator"/> before the scenario is built.</remarks>
+/// <remarks>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
+/// Unless <see cref="WithEnumerator"/> chooses otherwise, the scenario uses a <see cref="Enumerators.Fixed.FixedEngagementEnumerator"/>,
+/// which runs each matchup once, in the order it was added.
+/// </item>
+/// </list>
+/// </remarks>
 public interface IEngagementScenarioCreator
 {
     /// <summary>
@@ -22,8 +30,13 @@ public interface IEngagementScenarioCreator
     /// Adds a modifier that applies across the whole scenario.
     /// </summary>
     /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>
     /// Only <see cref="EngagementModifierScope.Global"/> and <see cref="EngagementModifierScope.Entity"/> modifiers are kept.
     /// Modifiers with any other scope are silently ignored, since they need a holder.
+    /// </item>
+    /// </list>
     /// </remarks>
     /// <param name="modifier">The modifier to add.</param>
     /// <returns>The same creator, for chaining.</returns>
@@ -40,7 +53,7 @@ public interface IEngagementScenarioCreator
     IEngagementScenarioCreator WithProperty<T>(EngagementProperty<T> property, T value);
 
     /// <summary>
-    /// Chooses how the scenario's matchups are run. Calling it again replaces the earlier choice.
+    /// Chooses how the scenario's matchups are run, replacing the default fixed enumeration. Calling it again replaces the earlier choice.
     /// </summary>
     /// <param name="factory">Creates an enumerator over the added matchups. Called once per sample.</param>
     /// <returns>The same creator, for chaining.</returns>

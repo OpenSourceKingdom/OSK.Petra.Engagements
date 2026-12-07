@@ -41,8 +41,11 @@ public class MatchupModifierDetails(IReadOnlyCollection<IModifierRoller> scenari
     /// Gets the rollers that apply to <paramref name="participant"/>, keyed by the composition they apply to.
     /// </summary>
     /// <remarks>
-    /// The participant's own composition holds its participant, owner, team, adversary, and enemy modifiers.
-    /// Each damage source and mitigator composition holds that entity's own modifiers.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>The participant's own composition holds its participant, owner, team, adversary, and enemy modifiers.</item>
+    /// <item>Each damage source and mitigator composition holds that entity's own modifiers.</item>
+    /// </list>
     /// </remarks>
     /// <param name="participant">The participant to get rollers for.</param>
     /// <returns>The rollers by composition, or an empty lookup if the participant isn't in this matchup.</returns>

@@ -4,7 +4,10 @@
 /// How effective a strike was, based on its true damage as a share of its base damage.
 /// </summary>
 /// <remarks>
-/// A critical multiplier can push the share above 100%.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>A critical multiplier can push the share above 100%.</item>
+/// </list>
 /// </remarks>
 public enum StrikeClassification
 {

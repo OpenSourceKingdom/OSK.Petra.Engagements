@@ -36,13 +36,6 @@ public class EngagementSystemExtensionsTests
     }
 
     [Fact]
-    public void PredictEngagement_ConfigurationWithoutEnumerator_ThrowsInvalidOperationException()
-    {
-        // Arrange/Act/Assert
-        Assert.Throws<InvalidOperationException>(() => _mockSystem.Object.PredictEngagement(creator => { }));
-    }
-
-    [Fact]
     public void PredictEngagement_ValidConfiguration_PredictsConfiguredScenario()
     {
         // Arrange
@@ -55,7 +48,7 @@ public class EngagementSystemExtensionsTests
 
         // Act
         var result = _mockSystem.Object.PredictEngagement(
-            creator => creator.WithFixedEnumeration().WithMatchup(_mockInitiator.Object, _mockTarget.Object), options);
+            creator => creator.WithMatchup(_mockInitiator.Object, _mockTarget.Object), options);
 
         // Assert
         Assert.Same(expected, result);
@@ -75,13 +68,6 @@ public class EngagementSystemExtensionsTests
     }
 
     [Fact]
-    public void AssessEngagement_ConfigurationWithoutEnumerator_ThrowsInvalidOperationException()
-    {
-        // Arrange/Act/Assert
-        Assert.Throws<InvalidOperationException>(() => _mockSystem.Object.AssessEngagement(creator => { }));
-    }
-
-    [Fact]
     public void AssessEngagement_ValidConfiguration_AssessesConfiguredScenario()
     {
         // Arrange
@@ -94,7 +80,7 @@ public class EngagementSystemExtensionsTests
 
         // Act
         var result = _mockSystem.Object.AssessEngagement(
-            creator => creator.WithFixedEnumeration().WithMatchup(_mockInitiator.Object, _mockTarget.Object), options);
+            creator => creator.WithMatchup(_mockInitiator.Object, _mockTarget.Object), options);
 
         // Assert
         Assert.Same(expected, result);

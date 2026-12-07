@@ -16,14 +16,10 @@ public static class EngagementSystemExtensions
         /// <summary>
         /// Builds a scenario with <paramref name="configuration"/> and predicts its outcome.
         /// </summary>
-        /// <param name="configuration">
-        /// Adds the matchups and modifiers. It must also choose an enumerator, for example with
-        /// <see cref="EngagementScenarioCreatorExtensions.WithFixedEnumeration(IEngagementScenarioCreator)"/>.
-        /// </param>
+        /// <param name="configuration">Adds the matchups and modifiers, and optionally chooses an enumerator. See <see cref="IEngagementScenarioCreator"/>.</param>
         /// <param name="options">The prediction options. See <see cref="IEngagementSystem.PredictEngagement(IEngagementScenario, ScenarioPredictionOptions?)"/>.</param>
         /// <returns>The prediction for the built scenario.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="configuration"/> is <see langword="null"/>.</exception>
-        /// <exception cref="InvalidOperationException"><paramref name="configuration"/> did not choose an enumerator.</exception>
         public EngagementPrediction PredictEngagement(Action<IEngagementScenarioCreator> configuration, ScenarioPredictionOptions? options = null)
         {
             if (configuration is null)
@@ -40,14 +36,10 @@ public static class EngagementSystemExtensions
         /// <summary>
         /// Builds a scenario with <paramref name="configuration"/> and resolves it once.
         /// </summary>
-        /// <param name="configuration">
-        /// Adds the matchups and modifiers. It must also choose an enumerator, for example with
-        /// <see cref="EngagementScenarioCreatorExtensions.WithFixedEnumeration(IEngagementScenarioCreator)"/>.
-        /// </param>
+        /// <param name="configuration">Adds the matchups and modifiers, and optionally chooses an enumerator. See <see cref="IEngagementScenarioCreator"/>.</param>
         /// <param name="options">The assessment options. See <see cref="IEngagementSystem.AssessEngagement(IEngagementScenario, ScenarioAssessmentOptions?)"/>.</param>
         /// <returns>The report for the built scenario.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="configuration"/> is <see langword="null"/>.</exception>
-        /// <exception cref="InvalidOperationException"><paramref name="configuration"/> did not choose an enumerator.</exception>
         public EngagementReport AssessEngagement(Action<IEngagementScenarioCreator> configuration, ScenarioAssessmentOptions? options = null)
         {
             if (configuration is null)

@@ -7,7 +7,10 @@ namespace OSK.Petra.Engagements.Models;
 /// One initiator attacking one target at a given distance.
 /// </summary>
 /// <remarks>
-/// A <see langword="default"/> instance has no participants and is rejected by <see cref="IEngagementScenarioCreator.WithMatchup(EngagementMatchup)"/>.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>A <see langword="default"/> instance has no participants and is rejected by <see cref="IEngagementScenarioCreator.WithMatchup(EngagementMatchup)"/>.</item>
+/// </list>
 /// </remarks>
 public readonly struct EngagementMatchup
 {
@@ -64,7 +67,12 @@ public readonly struct EngagementMatchup
     /// <summary>
     /// Returns a copy of this matchup that is assessed by <typeparamref name="TAnalyzer"/>.
     /// </summary>
-    /// <remarks>The analyzer is created through the service provider, so its dependencies must be registered.</remarks>
+    /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>The analyzer is created through the service provider, so its dependencies must be registered.</item>
+    /// </list>
+    /// </remarks>
     /// <typeparam name="TAnalyzer">The analyzer to use, overriding the scenario and system defaults.</typeparam>
     /// <returns>The copy. This instance is unchanged.</returns>
     public EngagementMatchup WithAnalyzer<TAnalyzer>()

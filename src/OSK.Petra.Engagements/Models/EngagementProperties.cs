@@ -7,7 +7,10 @@ namespace OSK.Petra.Engagements.Models;
 /// A bag of custom values attached to scenarios and compositions, for analyzers and modifiers that need data the library doesn't model.
 /// </summary>
 /// <remarks>
-/// Values are keyed by <see cref="EngagementProperty{T}.Name"/>, ignoring case.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>Values are keyed by <see cref="EngagementProperty{T}.Name"/>, ignoring case.</item>
+/// </list>
 /// </remarks>
 public class EngagementProperties
 {
@@ -35,7 +38,10 @@ public class EngagementProperties
     /// Gets the value stored for <paramref name="key"/>.
     /// </summary>
     /// <remarks>
-    /// If the stored value has a different type, it's converted with <see cref="Convert.ChangeType(object, Type)"/>, for example from <see cref="int"/> to <see cref="float"/>.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>If the stored value has a different type, it's converted with <see cref="Convert.ChangeType(object, Type)"/>, for example from <see cref="int"/> to <see cref="float"/>.</item>
+    /// </list>
     /// </remarks>
     /// <typeparam name="T">The type of the value.</typeparam>
     /// <param name="key">The property to get.</param>

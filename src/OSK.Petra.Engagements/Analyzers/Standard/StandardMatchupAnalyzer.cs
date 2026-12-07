@@ -11,7 +11,10 @@ namespace OSK.Petra.Engagements.Analyzers.Standard;
 /// The default analyzer. Each strike rolls damage, may land a critical, and is then reduced by each of the target's mitigators in turn.
 /// </summary>
 /// <remarks>
-/// <para>For each strike:</para>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
+/// For each strike:
 /// <list type="number">
 /// <item>Base damage is rolled from <see cref="DamageSourceComposition.DamageRange"/>.</item>
 /// <item>
@@ -26,6 +29,8 @@ namespace OSK.Petra.Engagements.Analyzers.Standard;
 /// <see cref="EngagementPhase.Strike"/> modifiers roll for <see cref="EngagementModifierRollCondition.OnStrike"/>, then for each other condition that happened.
 /// </item>
 /// <item>The target may counter strike.</item>
+/// </list>
+/// </item>
 /// </list>
 /// </remarks>
 /// <param name="damageEvaluator">Decides how effective each damage source is against each mitigator. Consumers must register one.</param>

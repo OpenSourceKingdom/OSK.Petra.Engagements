@@ -8,8 +8,13 @@ namespace OSK.Petra.Engagements.Ports;
 /// The entry point for running scenarios. Register it with <see cref="ServiceCollectionExtensions"/>.
 /// </summary>
 /// <remarks>
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>
 /// Each matchup is assessed by its own analyzer if it has one, otherwise by the scenario options' default, then the system default,
 /// then <see cref="Analyzers.Standard.StandardMatchupAnalyzer"/>.
+/// </item>
+/// </list>
 /// </remarks>
 [HexagonalIntegration(HexagonalIntegrationType.LibraryProvided, HexagonalIntegrationType.ConsumerPointOfEntry)]
 public interface IEngagementSystem

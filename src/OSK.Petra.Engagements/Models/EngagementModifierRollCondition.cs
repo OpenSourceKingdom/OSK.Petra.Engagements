@@ -4,7 +4,10 @@
 /// The event that must happen for a modifier to roll.
 /// </summary>
 /// <remarks>
-/// Every value except <see cref="Always"/> is only checked during <see cref="EngagementPhase.Strike"/>. In other phases, only <see cref="Always"/> modifiers roll.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>Every value except <see cref="Always"/> is only checked during <see cref="EngagementPhase.Strike"/>. In other phases, only <see cref="Always"/> modifiers roll.</item>
+/// </list>
 /// </remarks>
 public enum EngagementModifierRollCondition
 {

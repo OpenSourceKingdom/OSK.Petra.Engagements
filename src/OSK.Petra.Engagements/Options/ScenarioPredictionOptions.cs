@@ -9,7 +9,10 @@ public class ScenarioPredictionOptions: ScenarioOptions
     /// How many times the scenario is run. Predictions average the results of every run. Defaults to 1.
     /// </summary>
     /// <remarks>
-    /// A value of 0 or less runs nothing and returns no predictions.
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>A value of 0 or less runs nothing and returns no predictions.</item>
+    /// </list>
     /// </remarks>
     public long SampleAmount { get; init; } = 1;
 }

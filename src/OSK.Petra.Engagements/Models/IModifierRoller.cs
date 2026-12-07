@@ -4,7 +4,10 @@
 /// Tracks one modifier for one holder during a run: whether it has activated, how often it has rolled, and any chance adjustments.
 /// </summary>
 /// <remarks>
-/// A modifier gets one roll per window, set by its <see cref="IEngagementModifier.RollFrequency"/>. Later rolls in the same window return the cached result.
+/// 💡Notes:
+/// <list type="bullet">
+/// <item>A modifier gets one roll per window, set by its <see cref="IEngagementModifier.RollFrequency"/>. Later rolls in the same window return the cached result.</item>
+/// </list>
 /// </remarks>
 public interface IModifierRoller
 {

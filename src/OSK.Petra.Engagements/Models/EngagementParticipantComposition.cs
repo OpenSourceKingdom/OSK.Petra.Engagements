@@ -20,6 +20,11 @@ public class EngagementParticipantComposition: EngagementComposition
     /// <summary>
     /// The chance, from 0 to 1, that the participant strikes back after being struck. Values of 1 or more always strike back.
     /// </summary>
-    /// <remarks>Only used when <see cref="CounterStrikeOptions"/> allow counter strikes.</remarks>
+    /// <remarks>
+    /// 💡Notes:
+    /// <list type="bullet">
+    /// <item>Only used when <see cref="CounterStrikeOptions"/> allow counter strikes.</item>
+    /// </list>
+    /// </remarks>
     public float CounterStrikeChance { get; set; }
 }

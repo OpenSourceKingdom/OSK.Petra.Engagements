@@ -52,12 +52,11 @@ public class PlateArmor : IDamageMitigator
 }
 ```
 
-Then run a scenario. Every scenario needs an enumerator that decides the order matchups run in. `WithFixedEnumeration` runs each matchup once, in the order it was added.
+Then run a scenario. By default, each matchup runs once, in the order it was added. To control the order yourself, pass your own `IEngagementMatchupEnumerator` factory to `WithEnumerator`.
 
 ```csharp
 var report = engagementSystem.AssessEngagement(scenario => scenario
-    .WithMatchup(new Sword(), new PlateArmor(), distance: 1f)
-    .WithFixedEnumeration());
+    .WithMatchup(new Sword(), new PlateArmor(), distance: 1f));
 
 report.ForEachStrike(strike => Console.WriteLine($"{strike.TrueDamage} damage ({strike.Classification})"));
 ```
@@ -70,8 +69,7 @@ var archer = new EngagementParticipant(ownerId: 2, damageSources: [new Longbow()
 
 var prediction = engagementSystem.PredictEngagement(
     scenario => scenario
-        .WithMatchup(archer, knight, distance: 10f)
-        .WithFixedEnumeration(),
+        .WithMatchup(archer, knight, distance: 10f),
     new ScenarioPredictionOptions { SampleAmount = 100 });
 
 Console.WriteLine(prediction.Favor.Probability); // For example, LeansInitiator
