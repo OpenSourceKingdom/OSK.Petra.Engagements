@@ -4,6 +4,15 @@ Provides a reusable combat calculator. You describe who is fighting, what they s
 resolves the fight strike by strike. It can run a scenario once for a detailed report, or many times for a prediction of who is favored.
 It works for one-on-one duels, team battles, RPG encounters, or any other combat that can be described as attackers and defenders.
 
+## Packages
+
+| Package | What it contains |
+|---|---|
+| `OSK.Petra.Engagements` | The engine-agnostic engagement system |
+| `OSK.Petra.Godot.Engagements` | A damage evaluator for Godot, with resources to configure it |
+
+## Concepts
+
 The library is built around these concepts:
 
 - `IEngagementSystem`: The entry point. `AssessEngagement` runs a scenario once and reports every strike. `PredictEngagement` runs it several times and averages the results into an `EngagementPrediction`.
@@ -113,3 +122,24 @@ Each modifier sets:
 - `GetSpecification()`: its chance to activate and its usage limits.
 
 The library tracks when each modifier activates and reports it on the assessment. To change the fight when a modifier activates, implement `IEngagementMatchupModifier`, whose `Modify` method is called with the matchup context.
+
+## Godot
+
+The Godot package provides an `IDamageEvaluator` as a node, along with resources to configure how effective damage sources are against
+mitigators.
+
+1. Register the system with `AddGodotEngagementSystem`. It adds the dependencies for both the Godot integration and the core logic. To use a
+   dependency container in Godot, see [OSK.Petra.Modules](https://github.com/OpenSourceKingdom/OSK.Petra.Modules).
+2. Add the [DamageEvaluator](https://github.com/OpenSourceKingdom/OSK.Petra.Engagements/blob/main/src/OSK.Petra.Godot.Engagements/Scripts/DamageEvaluator.cs) to your scene.
+3. Configure the default effectiveness values.
+4. If damage sources and mitigators need their own values:
+   - Create your own resources that extend [DamageSourceEffectivenessEntry](https://github.com/OpenSourceKingdom/OSK.Petra.Engagements/blob/main/src/OSK.Petra.Godot.Engagements/Data/DamageSourceEffectivenessEntry.cs)
+     and [DamageMitigatorEffectiveness](https://github.com/OpenSourceKingdom/OSK.Petra.Engagements/blob/main/src/OSK.Petra.Godot.Engagements/Data/DamageMitigatorEffectiveness.cs). They return the type ids that the evaluator matches
+     on, so you can configure those ids however your application prefers.
+   - Add your resources to the configuration of the `DamageEvaluator` in the inspector.
+
+# Documentation
+A [Docs Page](https://opensourcekingdom.github.io/OSK.Petra.Engagements/index.html) is available to help with code search
+
+# Contributions and Issues
+Any and all contributions are appreciated! Please be sure to follow the branch naming convention OSK-{issue number}-{deliminated}-{branch}-{name} as current workflows rely on it for automatic issue closure. Please submit issues for discussion and tracking using the github issue tracker.
